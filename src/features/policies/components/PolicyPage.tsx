@@ -1,12 +1,13 @@
-import { Fragment, useEffect } from 'react';
+import { Fragment, useEffect, useMemo } from 'react';
+import { WhatsAppButton } from '@/features/whatsapp';
 import { buttonClasses } from '@/shared/ui/Button';
 import { applyPageSeo } from '@/shared/lib/seo';
 import { policySeo } from '@/shared/seo/pages';
-import { MARKER, POLICIES, POLICIES_LAST_UPDATED, POLICY_ORDER, countMarkers, type PolicyId } from '../data/policies';
+import { MARKER, POLICIES, POLICIES_LAST_UPDATED, POLICY_ORDER, countMarkers, customerPolicy, type PolicyId } from '../data/policies';
 
 const slug = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
-/** Shows plain text, with every unresolved `[OWNER INPUT REQUIRED: ...]` marker highlighted so it is never missed. */
+/** Plain text. In development, unresolved `[OWNER INPUT REQUIRED: ...]` notes are highlighted so they are never missed. */
 function Text({ children }: { children: string }) {
   return (
     <>
@@ -25,18 +26,20 @@ function Text({ children }: { children: string }) {
 
 /** Each store policy is its own page (/policy/<id>). */
 export default function PolicyPage({ id }: { id: PolicyId }) {
-  const policy = POLICIES[id];
-  const open = countMarkers(policy);
+  const source = POLICIES[id];
+  const open = countMarkers(source);
+  // The store's own notes are for development only; customers read plain wording.
+  const policy = useMemo(() => (import.meta.env.DEV ? source : customerPolicy(source)), [source]);
 
   useEffect(() => {
-    applyPageSeo(policySeo(policy));
+    applyPageSeo(policySeo(source));
     window.scrollTo(0, 0);
-  }, [policy]);
+  }, [source]);
 
   return (
     <main id="main-content" tabIndex={-1} className="scene scene-canvas focus:outline-none">
       <div className="page-container-wide grid gap-10 pb-20 pt-10 md:pb-28 md:pt-16 lg:grid-cols-12 lg:gap-16">
-        <header className="lg:col-span-4">
+        <header className="lg:sticky lg:top-28 lg:col-span-4 lg:self-start">
           <h1 className="ed-h1">{policy.title}</h1>
           <p className="scene-body mt-4 font-sans text-lg leading-relaxed">{policy.summary}</p>
           <p className="mt-4 font-sans text-sm text-text-muted">Last updated {POLICIES_LAST_UPDATED}</p>
@@ -46,7 +49,7 @@ export default function PolicyPage({ id }: { id: PolicyId }) {
               <ul className="space-y-1 font-sans text-sm">
                 {policy.sections.map((section) => (
                   <li key={section.heading}>
-                    <a href={`#${slug(section.heading)}`} className="inline-flex min-h-8 items-center underline-offset-4 hover:underline">
+                    <a href={`#${slug(section.heading)}`} className="inline-flex min-h-9 items-center underline-offset-4 hover:underline">
                       {section.heading}
                     </a>
                   </li>
@@ -57,18 +60,20 @@ export default function PolicyPage({ id }: { id: PolicyId }) {
         </header>
 
         <div className="lg:col-span-7 lg:col-start-6">
-          {policy.draft && (
-            <div className="frame-dashed p-5 font-sans text-sm text-text-primary" role="status">
-              <p className="font-semibold">Draft for store review. These terms are not yet approved for production.</p>
-              {open > 0 && (
-                <p className="mt-1 text-text-secondary">
-                  {open} {open === 1 ? 'detail is' : 'details are'} still missing or waiting for legal review. They are highlighted below.
-                </p>
-              )}
+          {open > 0 && (
+            <div className="frame-line flex flex-wrap items-center justify-between gap-x-8 gap-y-2 p-5">
+              <p className="max-w-md leading-relaxed">
+                {import.meta.env.DEV
+                  ? `Draft: ${open} open ${open === 1 ? 'note' : 'notes'} for the store or its lawyer, highlighted below.`
+                  : 'We are still confirming some details on this page. Please ask us about them before you order.'}
+              </p>
+              <WhatsAppButton message={`Hello Silveram,\n\nI have a question about your ${source.title}.`} variant="text">
+                Ask us
+              </WhatsAppButton>
             </div>
           )}
 
-          <div className="mt-8 space-y-10">
+          <div className={`space-y-10 ${open > 0 ? 'mt-10' : ''}`}>
             {policy.sections.map((section) => (
               <section key={section.heading} aria-labelledby={slug(section.heading)} className="scroll-mt-28">
                 <h2 id={slug(section.heading)} className="ed-h3">
@@ -92,7 +97,7 @@ export default function PolicyPage({ id }: { id: PolicyId }) {
             ))}
           </div>
 
-          <nav aria-label="Other policies" className="rule-dashed mt-14 flex flex-wrap gap-x-6 gap-y-1 pt-6 font-sans text-sm">
+          <nav aria-label="Other policies" className="rule-line mt-14 flex flex-wrap gap-x-6 gap-y-1 pt-6 font-sans text-sm">
             {POLICY_ORDER.filter((other) => other !== id).map((other) => (
               <a key={other} href={`/policy/${other}`} className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-text-primary">
                 {POLICIES[other].title}

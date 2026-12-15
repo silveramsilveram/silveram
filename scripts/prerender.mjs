@@ -53,7 +53,7 @@ function headFor(page) {
   const description = esc(page.description);
   const robots = page.noindex ? 'noindex, nofollow' : 'index, follow';
   const url = esc(absoluteUrl(page.path));
-  const image = esc(absoluteUrl(page.image ?? '/images/products/silver-frame-01.webp'));
+  const image = esc(absoluteUrl(page.image ?? '/images/share/silveram.jpg'));
   return [
     `<title>${title}</title>`,
     `<meta name="description" content="${description}" />`,

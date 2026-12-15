@@ -49,7 +49,7 @@ export default function FeaturedCampaign() {
     >
       <div className="page-container-wide grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
         <div className="lg:col-span-5">
-          <p className="label-mono">
+          <p className="label-small">
             {FEATURED.label}, {index + 1} of {count}
           </p>
 
@@ -83,7 +83,7 @@ export default function FeaturedCampaign() {
               prevLabel={`Previous piece (${index === 0 ? count : index} of ${count})`}
               nextLabel={`Next piece (${((index + 1) % count) + 1} of ${count})`}
             />
-            <p className="label-mono-sm scene-body hidden sm:block">Use the arrow keys to browse</p>
+            <p className="label-small-sm scene-body hidden sm:block">Use the arrow keys to browse</p>
           </div>
         </div>
 

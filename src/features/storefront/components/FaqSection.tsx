@@ -7,7 +7,7 @@ type Filter = 'All' | FaqCategory;
 const FILTERS: readonly Filter[] = ['All', ...FAQ_CATEGORIES];
 
 /**
- * FAQ on a stone scene. Category buttons filter the list (pressing the active one again is harmless); each question
+ * Questions on the ivory canvas. Category buttons filter the list (pressing the active one again is harmless); each question
  * is a disclosure button with a round plus/minus, one open at a time. Answers are the store's existing neutral text.
  */
 export default function FaqSection() {
@@ -22,14 +22,14 @@ export default function FaqSection() {
   };
 
   return (
-    <section id="faq" aria-labelledby="faq-heading" className="scene scene-mat py-16 md:py-24">
+    <section id="faq" aria-labelledby="faq-heading" className="scene scene-canvas py-16 md:py-24">
       <div className="page-container-wide grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] lg:gap-20">
         <div className="min-w-0">
           <h2 id="faq-heading" className="ed-h1">
-            What’s on your mind?
+            Questions before you buy
           </h2>
 
-          <div role="group" aria-label="Filter questions by topic" className="mt-8 flex gap-3 overflow-x-auto pb-2 lg:flex-col lg:items-start lg:overflow-visible">
+          <div role="group" aria-label="Filter questions by topic" className="mt-8 flex gap-3 overflow-x-auto pb-2 lg:flex-wrap lg:overflow-visible">
             {FILTERS.map((item) => (
               <button
                 key={item}
@@ -44,7 +44,7 @@ export default function FaqSection() {
           </div>
 
           {whatsappUrl && (
-            <div className="frame-dashed mt-8 hidden p-5 lg:block">
+            <div className="frame-line mt-8 hidden p-5 lg:block">
               <p className="font-sans font-semibold">Don’t see your question?</p>
               <p className="scene-body mt-1 font-sans text-sm leading-relaxed">Message us on WhatsApp and we will answer it.</p>
               <a
@@ -62,15 +62,15 @@ export default function FaqSection() {
         </div>
 
         <div className="min-w-0">
-          <p className="label-mono-sm scene-body" role="status" aria-live="polite">
+          <p className="sr-only" role="status" aria-live="polite">
             {visible.length} {visible.length === 1 ? 'question' : 'questions'}
             {filter === 'All' ? '' : ` about ${filter.toLowerCase()}`}
           </p>
-          <ul className="rule-dashed mt-3">
+          <ul className="rule-line">
             {visible.map((faq) => {
               const open = openId === faq.id;
               return (
-                <li key={faq.id} className="rule-dashed-b">
+                <li key={faq.id} className="rule-line-b">
                   <h3>
                     <button
                       type="button"

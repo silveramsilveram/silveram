@@ -1,25 +1,37 @@
-import { useCart } from '@/features/cart/store/cartStore';
-import { PRODUCTS, productPath } from '@/features/products/data/products';
-import PriceLabel from '@/features/products/components/PriceLabel';
+import ProductCard from '@/features/products/components/ProductCard';
+import { PRODUCTS, getProductById } from '@/features/products/data/products';
 import { ArrowRightIcon } from '@/shared/ui/icons';
+import { LINEUP } from '../data/content';
 
-const editPhotos = new Set(['silver-frame','silver-kada','peacock-ring','chapka','shiv-locket','adipurush-locket','kurta-pin']);
-
+/** The whole collection on the home page: one portrait lead, then every other piece in two even rows. */
 export default function ProductLineup() {
-  const { addToCart } = useCart();
-  return <section id="collection" aria-labelledby="collection-heading" className="edit-section">
-    <div className="page-container-wide">
-      <div className="edit-heading"><h2 id="collection-heading">The collection</h2>
-        <a href="/shop">Shop all {PRODUCTS.length} <ArrowRightIcon size={18} /></a>
-      </div>
-      <ul className="edit-grid">{PRODUCTS.map(product => <li key={product.id} className="edit-item">
-        <a href={productPath(product)} className="edit-image" aria-label={'View ' + product.name}>
-          <img src={editPhotos.has(product.slug) ? '/images/edit/' + product.slug + '-480.webp' : product.images[0]?.src} alt={product.images[0]?.alt ?? product.name} loading="lazy" decoding="async" width={product.images[0]?.width} height={product.images[0]?.height} />
-        </a>
-        <div className="edit-info"><div><h3><a href={productPath(product)}>{product.name}</a></h3><PriceLabel price={product.price} /></div>
-          <button aria-label={'Add ' + product.name + ' to bag'} disabled={product.price === null || product.isPlaceholder} onClick={() => addToCart(product,true)}>+ Bag</button>
+  const lead = getProductById(LINEUP.lead.productId);
+  const others = PRODUCTS.filter((product) => product.id !== lead?.id);
+
+  return (
+    <section id="collection" aria-labelledby="collection-heading" className="scene scene-canvas py-16 md:py-24">
+      <div className="page-container-wide">
+        <div className="mb-8 flex items-end justify-between gap-6 md:mb-12">
+          <h2 id="collection-heading" className="ed-h1">
+            {LINEUP.heading}
+          </h2>
+          <a href="/shop" className="nav-link shrink-0 gap-2 font-semibold">
+            Shop all {PRODUCTS.length} <ArrowRightIcon size={18} />
+          </a>
         </div>
-      </li>)}</ul>
-    </div>
-  </section>;
+        <ul className="collection-grid">
+          {lead && (
+            <li className="is-lead">
+              <ProductCard product={lead} leadImage={LINEUP.lead.image} sizes="(min-width: 1024px) 40vw, 100vw" />
+            </li>
+          )}
+          {others.map((product) => (
+            <li key={product.id}>
+              <ProductCard product={product} sizes="(min-width: 1024px) 20vw, 50vw" />
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
 }

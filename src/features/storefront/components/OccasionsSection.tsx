@@ -41,7 +41,7 @@ export default function OccasionsSection() {
           {`${option.label}: ${product.name}`}
         </p>
 
-        <div className="rule-dashed mt-10 grid items-start gap-10 pt-10 lg:grid-cols-12 lg:gap-16">
+        <div className="rule-line mt-10 grid items-start gap-10 pt-10 lg:grid-cols-12 lg:gap-16">
           <div className="lg:col-span-6">
             <h2 id="occasions-heading" className="ed-h1">
               {OCCASIONS.heading}
@@ -83,7 +83,7 @@ export default function OccasionsSection() {
                   {product.price === null ? 'Price on request' : formatINR(product.price)}
                 </p>
                 <p className="ed-product ed-italic mt-4">“…{option.quote}.”</p>
-                <p className="label-mono-sm mt-2">From the {product.name} description</p>
+                <p className="label-small-sm mt-2">From the {product.name} description</p>
                 <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2">
                   <a href={productPath(product)} className={buttonClasses('primary', 'md')}>
                     View piece

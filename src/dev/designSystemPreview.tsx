@@ -26,7 +26,7 @@ function Section({ title, scene = 'scene-canvas', children }: { title: string; s
   return (
     <section className={`scene ${scene} py-14 md:py-20`}>
       <div className="page-container-wide">
-        <p className="label-mono rule-dashed pt-3">{title}</p>
+        <p className="label-small rule-line pt-3">{title}</p>
         <div className="mt-8">{children}</div>
       </div>
     </section>
@@ -40,7 +40,7 @@ function Preview() {
       <header className="scene scene-deep py-6">
         <div className="page-container-wide flex items-baseline justify-between gap-4">
           <p className="font-sans text-lg font-semibold">Silveram</p>
-          <p className="label-mono-sm">Design system, dev preview</p>
+          <p className="label-small-sm">Design system, dev preview</p>
         </div>
       </header>
 
@@ -51,30 +51,30 @@ function Preview() {
               <span className="h-16 w-16 shrink-0 rounded-[var(--radius-field)] border border-border" style={{ background: hex }} />
               <div>
                 <p className="font-sans font-semibold">{name}</p>
-                <p className="label-mono-sm">{hex} · {role}</p>
-                <p className="label-mono-sm scene-body">{pair}</p>
+                <p className="label-small-sm">{hex} · {role}</p>
+                <p className="label-small-sm scene-body">{pair}</p>
               </div>
             </div>
           ))}
         </div>
       </Section>
 
-      <Section title="Type: Instrument Serif, Courier Prime, League Spartan" scene="scene-mat">
+      <Section title="Type: Instrument Serif and League Spartan" scene="scene-mat">
         <p className="ed-statement">A gift that stays.</p>
         <p className="ed-display mt-6">Small keepsakes, <span className="ed-italic">lasting meaning.</span></p>
         <p className="ed-h1 mt-6">Three pieces for the home and the wrist</p>
         <p className="ed-h2 mt-6">Chosen for festivals, weddings and housewarmings</p>
         <p className="ed-h3 mt-6">Silver Kada</p>
         <p className="ed-product mt-6">Peacock Ring</p>
-        <p className="label-mono mt-8">Devotional frames, ₹999, cash on delivery across India</p>
-        <p className="label-mono-sm label-mono-strong mt-2">Courier Prime bold, 13px floor for captions</p>
+        <p className="label-small mt-8">Devotional frames, ₹999, cash on delivery across India</p>
+        <p className="label-small-sm label-small-strong mt-2">League Spartan semibold, 13px floor for captions</p>
         <p className="mt-8 max-w-prose font-sans text-base leading-relaxed scene-body">
           League Spartan carries navigation, buttons, prices, forms and every paragraph a customer has to read. It stays
           legible at body size and keeps the quiet, modern counterweight to the serif. ₹12,999 and ₹999 use tabular figures.
         </p>
       </Section>
 
-      <Section title="Actions: pill with checkered underside">
+      <Section title="Actions">
         <div className="flex flex-wrap items-start gap-6">
           <Button>Add to bag</Button>
           <Button variant="secondary">View piece</Button>
@@ -90,53 +90,53 @@ function Preview() {
           <Button variant="outline-inverse">Ask on WhatsApp</Button>
           <Button variant="inverse" disabled>Disabled</Button>
         </div>
-        <p className="label-mono-sm mt-6 scene-body">Hover compresses the underside, press flattens it. Tab to see the focus ring.</p>
+        <p className="label-small-sm mt-6 scene-body">Hover changes the colour, press scales down slightly. Tab to see the focus ring.</p>
       </Section>
 
-      <Section title="Stamps, dashed rules, form field" scene="scene-blush">
+      <Section title="Stamps, hairlines, form field" scene="scene-blush">
         <div className="flex flex-wrap items-center gap-4">
           <Stamp>Devotional frames</Stamp>
           <Stamp>Kada &amp; bangles</Stamp>
           <Stamp>Statement rings</Stamp>
         </div>
-        <div className="rule-dashed mt-8" />
-        <div className="frame-dashed mt-8 grid gap-4 p-6 sm:grid-cols-2">
-          <label className="label-mono-sm block">
+        <div className="rule-line mt-8" />
+        <div className="frame-line mt-8 grid gap-4 p-6 sm:grid-cols-2">
+          <label className="label-small-sm block">
             Email address
             <input className="field mt-2 font-sans" type="email" placeholder="name@example.com" />
           </label>
-          <label className="label-mono-sm block">
+          <label className="label-small-sm block">
             Delivery pincode
             <input className="field mt-2 font-sans" inputMode="numeric" placeholder="845401" />
           </label>
         </div>
       </Section>
 
-      <Section title="Media: native size, 20px corners, focal point, film fallback" scene="scene-canvas">
+      <Section title="Media: native size, 4px corners, focal point, film fallback" scene="scene-canvas">
         <div className="grid gap-6 md:grid-cols-3">
           <div className="group">
             <div className="media-zoom">
               <Media src="/images/products/silver-frame-03.webp" alt="Silver Frame in a gift box" width={508} height={508} ratio="1 / 1" radius="media" />
             </div>
             <p className="ed-product mt-4">Silver Frame</p>
-            <p className="label-mono-sm">508 × 508, shown at native size</p>
+            <p className="label-small-sm">508 × 508, shown at native size</p>
           </div>
           <div className="group">
             <div className="media-zoom">
               <Media src="/images/products/peacock-ring-02.webp" alt="Peacock ring from above" width={920} height={768} ratio="4 / 5" focal={{ x: 55, y: 50 }} radius="media" />
             </div>
             <p className="ed-product mt-4">Peacock Ring</p>
-            <p className="label-mono-sm">Cropped 4:5 with focal point 55% / 50%</p>
+            <p className="label-small-sm">Cropped 4:5 with focal point 55% / 50%</p>
           </div>
           <div>
             <Media kind="video" alt="Silver Kada film" width={920} height={768} ratio="6 / 5" radius="media" poster="/images/products/silver-kada-01.webp" />
             <p className="ed-product mt-4">Film slot, no film yet</p>
-            <p className="label-mono-sm">Shows its first frame; a real film plugs into the same slot later</p>
+            <p className="label-small-sm">Shows its first frame; a real film plugs into the same slot later</p>
           </div>
         </div>
         <div className="mt-8 flex items-center gap-6">
           <CarouselControls onPrev={() => setRail((v) => Math.max(0, v - 1))} onNext={() => setRail((v) => Math.min(4, v + 1))} prevDisabled={rail === 0} nextDisabled={rail === 4} />
-          <p className="label-mono-sm">Position {rail + 1} of 5</p>
+          <p className="label-small-sm">Position {rail + 1} of 5</p>
         </div>
       </Section>
 

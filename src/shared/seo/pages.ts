@@ -9,7 +9,7 @@
  *
  * Only facts that exist in the catalogue are emitted (no invented ratings, stock or reviews).
  */
-import { POLICIES, type Policy } from '@/features/policies/data/policies';
+import { POLICIES, customerPolicy, type Policy } from '@/features/policies/data/policies';
 import { PRODUCTS, productPath, type Product } from '@/features/products/data/products';
 import { SITE } from '@/shared/config/site';
 
@@ -34,7 +34,8 @@ export const absoluteUrl = (path: string): string => new URL(path, `${SITE.url}/
 const escapeHtml = (value: string): string =>
   value.replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]!);
 
-const DEFAULT_IMAGE = '/images/products/silver-frame-01.webp';
+/** 1200 by 630px, the size link previews use on WhatsApp, Instagram, Facebook and X. */
+const DEFAULT_IMAGE = '/images/share/silveram.jpg';
 const productImage = (product: Product): string =>
   product.images[0]?.fallbackSrc ?? product.images[0]?.src ?? DEFAULT_IMAGE;
 
@@ -131,14 +132,14 @@ const links = (items: Array<{ href: string; label: string }>): string =>
 export function homeSeo(): SeoPage {
   return {
     path: '/',
-    title: `${SITE.name} | Silver jewellery & gifting`,
+    title: `${SITE.name} | Devotional lockets, festive jewellery & gifts`,
     description:
-      'Silveram: devotional silver-finish frames, patterned silver kada and a peacock statement ring, chosen for gifting and celebration. Cash on delivery across India.',
+      'Devotional lockets, a Lakshmi Ganesha frame, kada, rings and festive jewellery for gifting, from our shop in Motihari, Bihar. Cash on delivery across India.',
     image: DEFAULT_IMAGE,
     jsonLd: [organizationJsonLd(), websiteJsonLd()],
     fallbackHtml:
       `<h1>${escapeHtml(SITE.name)}: silver jewellery and gifting</h1>` +
-      '<p>Devotional silver-finish frames, patterned silver kada and a peacock statement ring, chosen for gifting and celebration. Cash on delivery across India.</p>' +
+      '<p>Devotional lockets, a Lakshmi Ganesha frame, kada, rings and festive jewellery for gifting, from our shop in Motihari, Bihar. Cash on delivery across India.</p>' +
       links([
         { href: '/shop', label: 'Shop all pieces' },
         ...PRODUCTS.map((product) => ({ href: productPath(product), label: product.name })),
@@ -149,9 +150,9 @@ export function homeSeo(): SeoPage {
 export function shopSeo(): SeoPage {
   return {
     path: '/shop',
-    title: `Shop silver frames, kada & rings | ${SITE.name}`,
+    title: `Shop lockets, frames, kada & festive jewellery | ${SITE.name}`,
     description:
-      'Shop the Silveram collection: devotional silver-finish frames, patterned silver kada and a peacock statement ring. Cash on delivery across India.',
+      'Shop the Silveram collection: Shiv and Adipurush lockets, a Lakshmi Ganesha frame, kada, a peacock ring, chapka and kurta pins. Cash on delivery across India.',
     image: DEFAULT_IMAGE,
     jsonLd: [
       breadcrumbJsonLd([{ name: 'Home', path: '/' }, { name: 'Shop', path: '/shop' }]),
@@ -167,7 +168,7 @@ export function shopSeo(): SeoPage {
       },
     ],
     fallbackHtml:
-      '<h1>Shop all</h1>' +
+      '<h1>The collection</h1>' +
       `<p>${PRODUCTS.length} pieces, each chosen for gifting, festivals and everyday celebration.</p>` +
       links(PRODUCTS.map((product) => ({ href: productPath(product), label: product.name }))),
   };
@@ -198,7 +199,8 @@ export function productSeo(product: Product): SeoPage {
 }
 
 /** Policy text is still marked "draft" for legal review: keep drafts out of search until approved. */
-export function policySeo(policy: Policy): SeoPage {
+export function policySeo(source: Policy): SeoPage {
+  const policy = customerPolicy(source);
   return {
     path: `/policy/${policy.id}`,
     title: `${policy.title} | ${SITE.name}`,

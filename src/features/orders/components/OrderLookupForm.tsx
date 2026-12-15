@@ -38,7 +38,7 @@ export default function OrderLookupForm({ initialOrderId = '', onFound }: { init
         Email used for the order
         <input className="field mt-1.5" type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} maxLength={254} required />
       </label>
-      <Button type="submit" variant="secondary" size="lg" className="w-full" disabled={busy}>
+      <Button type="submit" size="lg" className="w-full" disabled={busy}>
         {busy ? 'Looking up…' : 'Find my order'}
       </Button>
       <p className="min-h-5 text-sm text-danger" role="alert">

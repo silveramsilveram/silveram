@@ -6,32 +6,55 @@
  * `products.ts`, so a price or photograph is edited in exactly one place.
  */
 
+import { PAYMENT_FAQ, acceptsCod, acceptsOnline } from '@/shared/config/payments';
+
 /** Primary navigation (desktop bar and mobile menu). */
 export const NAV_LINKS = [
   { label: 'Shop', href: '/shop' },
+  { label: 'Gifts', href: '/#gifting' },
   { label: 'Our story', href: '/#story' },
-  { label: 'Gifting', href: '/#gifting' },
-  { label: 'Contact', href: '/#contact' },
+  { label: 'Visit us', href: '/#visit' },
 ] as const;
 
 /** Extra links that live in the mobile menu only. */
-export const MENU_EXTRA_LINKS = [{ label: 'Track your order', href: '/track' }] as const;
+export const MENU_EXTRA_LINKS = [
+  { label: 'Track your order', href: '/track' },
+  { label: 'Questions and answers', href: '/#faq' },
+] as const;
 
-export const ANNOUNCEMENT = 'Cash on delivery across India';
+export const ANNOUNCEMENT = acceptsCod ? 'Cash on delivery across India' : 'We deliver across India';
 
 /**
- * Announcement ticker. Every line is a fact the site already states elsewhere (checkout, footer, FAQ).
+ * Announcement strip. Every line is a fact the site already states elsewhere (checkout, footer, FAQ). Phones show the first.
  * Do not add offers, discounts or delivery times here until the store has confirmed them.
  */
 export const ANNOUNCEMENT_ITEMS = [
   ANNOUNCEMENT,
-  'Visit the store in Motihari, Bihar',
-  'Questions about a piece? Message us on WhatsApp',
+  acceptsOnline ? 'UPI and cards accepted' : 'Check out as a guest, no account needed',
+  'Visit the shop in Motihari, Bihar',
+] as const;
+
+/** First screen. The description says what is sold and where the shop is. */
+export const HERO = {
+  productId: 'product-5',
+  description: 'Devotional lockets, festive jewellery and gifts for the home, from our shop in Motihari, Bihar.',
+} as const;
+
+/** The four facts under the hero: how to pay, how to order, where the shop is. Nothing here is a promise the store has not made. */
+export const ASSURANCES = [
+  acceptsCod
+    ? { id: 'cod', title: 'Cash on delivery', text: 'Across India. Pay when it arrives.' }
+    : { id: 'cod', title: 'Delivery across India', text: 'Follow your order online.' },
+  acceptsOnline
+    ? { id: 'online', title: 'UPI and cards', text: 'Online payments through Cashfree.' }
+    : { id: 'online', title: 'Order tracking', text: 'Use your reference and email.' },
+  { id: 'guest', title: 'Guest checkout', text: 'Order without an account.' },
+  { id: 'shop', title: 'A real jewellery shop', text: 'Visit us in Motihari, Bihar.' },
 ] as const;
 
 /* ----------------------------------------------------------------------------------------------
- * Homepage scenes (Milestone 4). Order on the page: hero, featured, promise, lineup, promises,
- * look closely, occasions, gifting, rail, visit, FAQ, footer.
+ * Homepage scenes. Order on the page: hero and assurances, collection, story, gifts, visit, questions, footer.
+ * FEATURED, PROMISES, CRAFTSMANSHIP, OCCASIONS and RAIL belong to sections that are not on a page at the moment.
  * -------------------------------------------------------------------------------------------- */
 
 /** Featured carousel: which photograph of each product to show. Add a `film` to a product to play it here. */
@@ -48,15 +71,22 @@ export const FEATURED = {
 export const PROMISE = {
   lines: ['A gift is never just an object.'],
   accent: 'It says “may good fortune stay with you”.',
-  description:
-    'In India, a gift is rarely just an object. It marks Diwali and Dhanteras, a wedding or a housewarming, and it says “may good fortune stay with you”. Silveram brings together pieces made for those moments: devotional décor for the home, traditional bangles for festive dressing and an artistic ring for special occasions.',
-  cta: { label: 'Explore the pieces', href: '/#collection' },
+  paragraphs: [
+    'Silveram is the online shop of Ranjan Jewer Mahal in Motihari, Bihar. We keep the collection small: devotional pieces for the home and to wear, and jewellery for festivals and weddings.',
+    'We only publish details we have verified. If a page does not mention something you need, such as weight or material, ask us before you buy.',
+  ],
+  image: { src: '/images/arch/silver-frame.webp', width: 406, height: 508, alt: 'Lakshmi and Ganesha frame on a wooden altar shelf beside a lit diya and marigolds' },
+  cta: { label: 'Visit the shop', href: '/#visit' },
 };
 
 export const LINEUP = {
   heading: 'The collection',
-  description: 'Seven pieces for gifting, festivals and everyday celebration.',
+  /** Shown large, beside the other six. Needs a portrait photograph of at least 800 by 1000px. */
+  lead: { productId: 'product-6', image: '/images/card/adipurush-locket-lead.webp' },
 };
+
+/** Shop order: strongest photographs and pieces first. Products not listed here follow in catalogue order. */
+export const SHOP_ORDER: readonly string[] = ['product-5', 'product-4', 'product-3', 'product-6', 'product-1', 'product-2', 'product-7'];
 
 /** “Silveram is always”: only promises the site actually keeps. */
 export const PROMISES = {
@@ -133,17 +163,20 @@ export const OCCASIONS = {
   ],
 } as const;
 
+/**
+ * Gifts by budget. Each tier lists the products whose price falls in its range (read from products.ts), so the lists
+ * stay right when a price changes; a tier with nothing in it is not shown.
+ */
 export const GIFTING = {
-  heading: 'A gift beyond occasions.',
+  heading: 'A gift for every budget.',
   description:
-    'For festivals, weddings, anniversaries and housewarmings. The Silver Frame brings devotional detail to a home-temple shelf. Ask us about gift presentation for the piece you have in mind.',
-  /** Photograph per product for the three gift tiles. */
-  tiles: [
-    { productId: 'product-1', imageIndex: 1 },
-    { productId: 'product-2', imageIndex: 0 },
-    { productId: 'product-3', imageIndex: 1 },
+    'For Diwali and Dhanteras, weddings, anniversaries and housewarmings. Ask us about gift presentation for the piece you have in mind.',
+  tiers: [
+    { title: 'Under ₹1,000', from: 0, below: 1000, image: '/images/arch/kurta-pin.webp', slug: 'kurta-pin' },
+    { title: 'Under ₹5,000', from: 1000, below: 5000, image: '/images/arch/shiv-locket.webp', slug: 'shiv-locket' },
+    { title: '₹5,000 and above', from: 5000, below: Infinity, image: '/images/arch/chapka.webp', slug: 'chapka' },
   ],
-};
+} as const;
 
 export const RAIL = {
   heading: 'From the collection.',
@@ -196,13 +229,13 @@ export const FAQS: FaqItem[] = [
     category: 'Ordering',
     question: 'How do I place an order?',
     answer:
-      'Add pieces to your bag, enter your delivery details and choose cash on delivery. You can check out as a guest or with an account, and we email your order confirmation. You pay when the parcel arrives. WhatsApp is only for questions, not for placing orders.',
+      'Add pieces to your bag, enter your delivery details and choose how to pay. You can check out as a guest or with an account, and we email your order confirmation. WhatsApp is only for questions, not for placing orders.',
   },
   {
     id: 'faq-payment',
     category: 'Ordering',
     question: 'Which payment methods do you accept?',
-    answer: 'Cash on delivery is available now: pay in cash when your order arrives. UPI and debit/credit card payments are coming soon.',
+    answer: PAYMENT_FAQ,
   },
   {
     id: 'faq-delivery',

@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import ImageSlot from '@/shared/ui/ImageSlot';
 import { ArrowLeftIcon, ArrowRightIcon, CloseIcon } from '@/shared/ui/icons';
 import { useDialog } from '@/shared/hooks/useDialog';
@@ -10,7 +11,8 @@ function Lightbox({ image, onClose }: { image: Product['images'][number]; onClos
   const [imageSrc, setImageSrc] = useState(image.src);
   useDialog(true, onClose, panelRef);
 
-  return (
+  // Rendered on <body>: inside the sticky photo column it would open underneath the site header.
+  return createPortal(
     <div
       className="on-deep fixed inset-0 z-50 flex flex-col bg-brand-primary/95"
       role="dialog"
@@ -20,11 +22,11 @@ function Lightbox({ image, onClose }: { image: Product['images'][number]; onClos
     >
       <div ref={panelRef} tabIndex={-1} className="flex h-full flex-col focus:outline-none">
         <div className="flex items-center justify-between px-4 py-3 text-surface-primary">
-          <span className="type-caption">{zoomed ? 'Click image to fit screen' : 'Click image to zoom'}</span>
+          <span className="type-caption">{zoomed ? 'Tap the photo to fit the screen' : 'Tap the photo to zoom in'}</span>
           <button
             type="button"
             onClick={onClose}
-            className="flex h-11 w-11 items-center justify-center rounded-[2px] hover:bg-surface-primary/10"
+            className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-surface-primary/10"
             aria-label="Close enlarged image"
           >
             <CloseIcon size={24} />
@@ -52,7 +54,8 @@ function Lightbox({ image, onClose }: { image: Product['images'][number]; onClos
           />
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
@@ -61,6 +64,8 @@ export default function ProductGallery({ product }: { product: Product }) {
   const [isOpen, setIsOpen] = useState(false);
   const images = product.images;
   const current = images[index];
+  // Small originals (the Silver Frame is 508px) may grow a little to fill the column, never to a visible blur.
+  const frame = current ? Math.round(current.width < 700 ? current.width * 1.3 : current.width) : 0;
   const touchStartX = useRef<number | null>(null);
 
   const step = (delta: number) => setIndex((i) => (i + delta + images.length) % images.length);
@@ -100,7 +105,8 @@ export default function ProductGallery({ product }: { product: Product }) {
       <button
         type="button"
         onClick={() => setIsOpen(true)}
-        className="group relative block w-full cursor-zoom-in overflow-hidden rounded-[var(--radius-media)]"
+        className="group relative mx-auto block w-full cursor-zoom-in overflow-hidden rounded-[var(--radius-media)]"
+        style={{ maxWidth: `min(100%, ${frame}px, calc((100svh - 9rem) * ${current.width / current.height}))` }}
         aria-label={`Enlarge image ${index + 1} of ${images.length}: ${current.alt}`}
       >
         <ImageSlot
@@ -109,12 +115,11 @@ export default function ProductGallery({ product }: { product: Product }) {
           alt={current.alt}
           width={current.width}
           height={current.height}
-          ratio="1 / 1"
           fit="contain"
           priority
-          sizes="(min-width: 1024px) 600px, 100vw"
+          sizes="(min-width: 1024px) 55vw, 100vw"
         />
-        <span className="type-caption absolute bottom-3 right-3 rounded-[2px] bg-surface-primary/90 px-2 py-1 text-text-primary">
+        <span className="absolute bottom-3 right-3 inline-flex min-h-9 items-center rounded-full bg-surface-primary/95 px-4 text-sm font-semibold text-brand-primary">
           Enlarge
         </span>
       </button>
@@ -141,7 +146,7 @@ export default function ProductGallery({ product }: { product: Product }) {
       </div>
 
       {images.length > 1 && (
-        <ul className="mt-3 grid grid-cols-6 gap-2 sm:gap-3" aria-label="Product images">
+        <ul className="mx-auto mt-3 grid max-w-[41rem] grid-cols-6 gap-2 sm:gap-3" aria-label="Product images">
           {images.map((image, i) => (
             <li key={image.src}>
               <button

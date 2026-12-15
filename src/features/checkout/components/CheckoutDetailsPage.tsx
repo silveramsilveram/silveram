@@ -29,15 +29,15 @@ function Field({
   children: ReactNode;
 }) {
   return (
-    <label className="block text-sm font-medium">
+    <label className="block text-[0.9375rem] font-medium">
       <span>
         {label}
         {optional && <span className="ml-1.5 font-normal text-text-muted">(optional)</span>}
       </span>
       <div className="mt-1.5">{children}</div>
-      {hint && !error && <span className="mt-1 block text-xs font-normal text-text-muted">{hint}</span>}
+      {hint && !error && <span className="mt-1.5 block text-sm font-normal text-text-muted">{hint}</span>}
       {error && (
-        <span className="mt-1 block text-xs font-normal text-danger" role="alert">
+        <span className="mt-1.5 block text-sm font-normal text-danger" role="alert">
           {error}
         </span>
       )}
@@ -127,9 +127,9 @@ export default function CheckoutDetailsPage() {
 
   if (!isCheckoutEnabled) {
     return (
-      <main id="main-content" tabIndex={-1} className="page-container pb-24 pt-12 focus:outline-none">
-        <h1 className="type-h1">Checkout</h1>
-        <p className="type-body-lg mt-4 max-w-xl text-text-secondary">
+      <main id="main-content" tabIndex={-1} className="page-container-wide min-h-[60vh] pb-24 pt-12 text-brand-primary focus:outline-none">
+        <h1 className="ed-h1">Checkout</h1>
+        <p className="text-lg leading-relaxed mt-4 max-w-xl text-text-secondary">
           Checkout is opening soon. Please check back shortly, or contact us if you have a question.
         </p>
         <a href="/shop" className={buttonClasses('primary', 'lg', 'mt-8')}>
@@ -141,9 +141,9 @@ export default function CheckoutDetailsPage() {
 
   if (cart.length === 0) {
     return (
-      <main id="main-content" tabIndex={-1} className="page-container pb-24 pt-12 focus:outline-none">
-        <h1 className="type-h1">Checkout</h1>
-        <p className="type-body-lg mt-4 text-text-secondary">Your bag is empty. Add a piece to begin.</p>
+      <main id="main-content" tabIndex={-1} className="page-container-wide min-h-[60vh] pb-24 pt-12 text-brand-primary focus:outline-none">
+        <h1 className="ed-h1">Checkout</h1>
+        <p className="text-lg leading-relaxed mt-4 text-text-secondary">Your bag is empty. Add a piece to begin.</p>
         <a href="/shop" className={buttonClasses('primary', 'lg', 'mt-8')}>
           Shop the collection
         </a>
@@ -155,11 +155,11 @@ export default function CheckoutDetailsPage() {
     <CheckoutFrame step={1} title="Delivery details">
       <form ref={formRef} className="space-y-10" onSubmit={submit} noValidate>
         <section aria-labelledby="contact-heading" className="space-y-4">
-          <h2 id="contact-heading" className="text-lg font-medium">
+          <h2 id="contact-heading" className="form-heading">
             Contact
           </h2>
           {user ? (
-            <div className="flex flex-wrap items-center justify-between gap-3 border border-border bg-surface-white p-4 text-sm">
+            <div className="flex flex-wrap items-center justify-between gap-3 panel p-4 text-[0.9375rem]">
               <span>
                 Signed in as <strong>{user.email}</strong>
               </span>
@@ -173,7 +173,7 @@ export default function CheckoutDetailsPage() {
             </div>
           ) : (
             <>
-              <div className="flex flex-wrap items-center justify-between gap-2 border border-border bg-surface-white p-4 text-sm">
+              <div className="flex flex-wrap items-center justify-between gap-2 panel p-4 text-[0.9375rem]">
                 <span>
                   <strong>Checking out as a guest.</strong> No account needed.
                 </span>
@@ -232,7 +232,7 @@ export default function CheckoutDetailsPage() {
         </section>
 
         <section aria-labelledby="delivery-heading" className="space-y-4">
-          <h2 id="delivery-heading" className="text-lg font-medium">
+          <h2 id="delivery-heading" className="form-heading">
             Delivery address
           </h2>
           <Field label="Full name" error={errors.fullName}>

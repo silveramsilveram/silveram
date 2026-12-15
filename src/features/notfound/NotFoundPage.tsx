@@ -23,9 +23,9 @@ export default function NotFoundPage() {
           <a href="/" className={buttonClasses('primary', 'lg')}>Go to the home page</a>
           <a href="/shop" className={buttonClasses('secondary', 'lg')}>Shop the collection</a>
         </div>
-        <div className="rule-dashed mt-14 grid gap-x-8 gap-y-12 pt-10 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="rule-line shop-grid shop-grid--three mt-14 pt-10">
           {PRODUCTS.slice(0, 3).map((product) => (
-            <ProductCard key={product.id} product={product} />
+            <ProductCard key={product.id} product={product} showCategory />
           ))}
         </div>
       </div>

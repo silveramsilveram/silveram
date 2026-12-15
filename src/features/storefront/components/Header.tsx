@@ -128,15 +128,15 @@ export default function Header({ overlay = false }: { overlay?: boolean }) {
           </nav>
 
           <div className="flex items-center justify-end gap-2">
-            <a href={accountHref} aria-current={accountCurrent} className="header-chip" aria-label={accountLabel}>
+            <a href={accountHref} aria-current={accountCurrent} className="header-chip max-sm:hidden" aria-label={accountLabel}>
               <UserIcon size={20} />
               <span className="hidden lg:inline">{user ? 'Account' : 'Sign in'}</span>
             </a>
             <a href="/cart" aria-current={bagCurrent} className="header-chip" aria-label={bagLabel}>
               <BagIcon size={20} />
               <span className="hidden sm:inline">Bag</span>
-              <span aria-hidden="true" className="font-mono text-[0.8125rem] tabular-nums">
-                {itemCount > 0 ? `(${itemCount})` : ''}
+              <span aria-hidden="true" className={itemCount > 0 ? 'header-count' : 'hidden'}>
+                {itemCount}
               </span>
             </a>
             <button
@@ -173,11 +173,11 @@ export default function Header({ overlay = false }: { overlay?: boolean }) {
           </div>
 
           <nav aria-label="Mobile" className="page-container-wide flex flex-1 flex-col pb-8 pt-4">
-            <ul className="rule-dashed">
+            <ul className="rule-line">
               {NAV_LINKS.map((link, index) => {
                 const current = currentFor(link.href);
                 return (
-                  <li key={link.href} className="rule-dashed-b menu-link-in" style={{ '--i': index } as CSSProperties}>
+                  <li key={link.href} className="rule-line-b menu-link-in" style={{ '--i': index } as CSSProperties}>
                     <a
                       href={link.href}
                       aria-current={current}

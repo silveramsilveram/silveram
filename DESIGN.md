@@ -1,6 +1,6 @@
 ---
 name: Silveram
-description: Burgundy Editorial design system for Silveram silver jewellery and gifting. Light-first editorial scenes anchored on burgundy, set in Instrument Serif, Courier Prime and League Spartan.
+description: Burgundy Editorial design system for Silveram silver jewellery and gifting. Light-first editorial scenes anchored on burgundy, set in Instrument Serif and League Spartan, with the arch as its signature photo shape.
 colors:
   brand-primary: "#42222f"
   brand-primary-hover: "#5a3042"
@@ -21,17 +21,13 @@ typography:
   display:
     fontFamily: "Instrument Serif, Iowan Old Style, Palatino Linotype, Georgia, serif"
     fontWeight: 400
-  mono:
-    fontFamily: "Courier Prime, Courier New, Courier, monospace"
-    fontWeight: 400
   sans:
     fontFamily: "League Spartan Variable, League Spartan, sans-serif"
     fontWeight: 400
 rounded:
-  field: "8px"
-  media: "20px"
+  field: "4px"
+  media: "4px"
   pill: "9999px"
-  legacy: "2px"
 ---
 
 # Design System: Burgundy Editorial
@@ -40,7 +36,7 @@ This replaces the earlier midnight-navy palette and "Midnight Silver" (archived 
 
 ## Overview
 
-Silveram sells a small collection of silver gifting and jewellery from a physical shop in Motihari, Bihar, and online across India. The storefront is an **editorial jewellery shop**: large serif statements, real photographs at their true size, whole bands of colour that change the mood from one scene to the next, and small typewriter details that feel like a shop label. It is inspired by the structure and craft of Graza's storefront (alternating scenes, pill actions with a layered underside, dashed rules, oval stamps, a marquee, an oversized wordmark) and adapted to jewellery. No Graza brand asset, wording, colour, illustration or photograph is used.
+Silveram sells a small collection of silver gifting and jewellery from a physical shop in Motihari, Bihar, and online across India. The storefront is an **editorial jewellery shop**: large serif statements, real photographs, whole bands of colour that change the mood from one scene to the next, and an arched photo frame with a fine champagne line, after the arch of a home temple. No other brand's assets, wording, colours or photographs are used.
 
 Burgundy `#42222f` is the anchor and never changes. It is the **primary** colour: hero, gifting and footer scenes, primary actions, headings, focus rings and selection. The **secondary** colours are rose blush `#f1e2e3` (promotional scene), champagne `#d9c5a3` (small gifting accent), soft stone and ivory (surfaces); they support the primary and never replace it. There is no blue anywhere in the interface, only inside product photographs. Light theme only. The mood comes from alternating scenes, scale and photography, not from saturation.
 
@@ -70,30 +66,34 @@ Colour belongs to whole **scenes** (full-width bands), not to individual cards o
 
 ## Typography
 
-Three families, each with one job. All self-hosted through the bundle (`@fontsource`, Latin subsets, `font-display: swap`) under the **SIL Open Font License 1.1** (licence files verified in `node_modules/@fontsource/instrument-serif/LICENSE` and `.../courier-prime/LICENSE`). Fallback stacks are defined in `tokens.css`; League Spartan keeps its original stack.
+Two families, each with one job. All self-hosted through the bundle (`@fontsource`, Latin subsets, `font-display: swap`) under the **SIL Open Font License 1.1**. Fallback stacks are defined in `tokens.css`; League Spartan keeps its original stack.
 
 - **Instrument Serif** (`font-display`, `.ed-*`): display headlines, editorial statements, product names, storytelling. Weight 400 only. Never for body copy or UI text.
   - `.ed-statement` up to 120px, `.ed-display` up to about 102px, `.ed-h1` up to 72px, `.ed-h2` up to 52px, `.ed-h3` up to 46px, `.ed-product` up to 32px. All fluid via `clamp()`.
   - **Italic is selective:** `.ed-italic` on one phrase in a statement at most, to carry emphasis. Not on every heading.
-- **Courier Prime** (`font-mono`, `.label-mono`, `.label-mono-sm`): small labels, metadata, captions, stamps, ticker text. 14px (13px minimum). Sentence case as written; not for paragraphs of reading copy.
-- **League Spartan** (`font-sans`): navigation, buttons, prices, forms and every paragraph a customer has to read. Prices use tabular figures.
+- **League Spartan** (`font-sans`): navigation, buttons, labels (`.label-small`, 14px, 13px minimum, sentence case), prices, forms and every paragraph a customer has to read. Prices use tabular figures. `font-mono` is the system monospace, for order references only.
 
 Keep reading measure under about 70 characters. Use `text-wrap: balance` on headings (built into `.ed-*`).
 
 ## Shape and layout
 
-- Containers: `page-container` (legacy, 80rem), `page-container-wide` (1440px, 30px gutter from 768px), `page-container-editorial` (1104px for storytelling columns).
-- Radius tokens: media `20px` (`.media-frame`, `radius="media"`), fields `8px`, actions `pill`. The old 2px radius remains only on commerce pages not yet migrated.
-- **Dashed rules** (`.rule-dashed`, `.frame-dashed`) divide scenes and frame forms; **oval stamps** (`.stamp`, `<Stamp>`) label categories and status.
+- Container: `page-container-wide` (1440px, 30px gutter from 768px, 20px on phones) on every page, so the left and right edges line up with the header.
+- Radius: photographs, fields and panels `4px`, actions `pill`. Nothing else.
+- **The arch** (`.arch`, and `.mount` in the hero) frames a photograph in the hero, story and gifts only, with one champagne line around it. Product cards and product pages stay plain rectangles.
+- **Hairlines** (`.rule-line`, `.frame-line`, `.panel`) are solid, 1px. No dashed lines.
+- Storefront layout rules live in `src/styles/storefront.css`.
 - Layouts are asymmetric and vary in density from scene to scene; avoid a centred header over every section and repeated identical card grids. Purchase and checkout screens stay plain and quick to scan.
 
 ## Components
 
 - **Button** (`src/shared/ui/Button.tsx`, `.btn-pill`): flat pill with a fine outline (no underside, no shadow). Variants `primary`, `secondary`, `inverse`, `outline-inverse`, `text`; sizes `sm`, `md`, `lg`. Hover changes colour, `disabled` and `aria-busy` are styled, focus uses the global ring. One primary action per view.
 - **Media** (`src/shared/ui/Media.tsx`): one component for photographs and films. Images render at native size with an explicit focal point. Films are silent and muted, play only while visible, and never when the visitor prefers reduced motion, has paused decorative motion or has data-saver on; a visible control plays or pauses. A missing film shows its first-frame still or the neutral placeholder.
-- **Marquee** (`Marquee.tsx`): 20-second linear ticker of short, factual phrases. A pause control switches off all decorative motion site-wide (`useDecorativeMotionPaused`); under reduced motion the strip is static.
+- **ProductCard** (`.piece`): square photograph (`cardImage`), name, price, one "Add" action. The same card on home, shop, product page, empty bag and 404. `.shop-grid` sets the columns; a row of three suggestions shows two on small screens.
+- **Panel** (`.panel`) with `.form-heading`: forms, order summaries and order details.
+- **Announcement bar**: still text, no ticker. `payments.ts` supplies every sentence about paying and follows the live payment flags, so no page can disagree with the checkout.
+- **Marquee** (`Marquee.tsx`) remains for the dev preview; the storefront does not use it.
 - **CarouselControls**, **Stamp**, **WordSculpture** (container-query sized so the brand word spans the width from 360 to 1440px, decorative and `aria-hidden`).
-- **Form fields** (`.field`): white, 1px `text-muted` outline, 8px radius, burgundy focus ring.
+- **Form fields** (`.field`): white, 1px `text-muted` outline, 4px radius, burgundy focus ring.
 - **WhatsApp** is a support channel for questions. It is never an ordering action.
 
 ## Motion
@@ -105,7 +105,6 @@ CSS first. GSAP stays lazy and is used only for authored hero and word-sculpture
 | Colour, border, fill | 250ms | ease-in-out |
 | Header transform/opacity | 400ms | ease-in-out |
 | Image hover scale (1.02 to 1.04) | 600ms | `--ease-out` |
-| Marquee loop | 20s | linear |
 | Decorative spin / blink | 3s / 2s | linear / ease-in-out |
 
 Animate `transform` and `opacity`; never `transition: all`; never cause layout shift. Every decorative loop honours `prefers-reduced-motion` (removed, not frozen) and the global pause. Content must be visible without JavaScript. Every interactive element has default, hover (where relevant), focus-visible, pressed, disabled, loading, and success or error states.
@@ -122,9 +121,10 @@ Photography is the product: real Silveram photographs only, never generated or s
 
 ## Composition (Hallmark redesign)
 
-- **Home** is eight parts: Stage hero (headline left, one native-size product photograph right, no remote hero image), collection (one lead piece large, the rest as a dashed list), story, gifting, visit, FAQ, footer. Product pages and `/shop` use one action per card.
-- **Labels** are sentence case in League Spartan. Courier Prime stays on the announcement strip only.
-- Product photographs are shown at their native size (the Silver Frame gallery is capped at 32rem for its 508px source).
+- **Home** is eight parts: Stage hero (headline left, the Shiv Locket in the arch right), four selling facts, collection (one large lead piece beside six squares), story, gifts by budget, visit, FAQ, footer. `/shop` adds filters, sorting and a wide lead row when the count would leave one piece alone. Checkout uses the short footer.
+- **Labels** are sentence case in League Spartan.
+- Product photographs keep their own proportions on the product page. A small original may grow by up to 30% (the 508px Silver Frame), no more.
+- **Policy notes** (`[OWNER INPUT REQUIRED: ...]`) show in development only. Customers read "to be confirmed" (`customerText` in `policies.ts`); fill the note in to publish the detail.
 
 ## Do and don't
 
