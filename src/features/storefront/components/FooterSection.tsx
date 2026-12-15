@@ -12,7 +12,7 @@ const linkClass =
   'inline-flex min-h-11 items-center font-sans text-base text-surface-primary/85 underline-offset-4 transition-colors duration-[250ms] hover:text-surface-primary hover:underline';
 
 /**
- * Footer on a midnight scene: newsletter and contact details, three dashed-ruled link columns, legal line and the
+ * Footer on a burgundy scene: newsletter and contact details, three dashed-ruled link columns, legal line and the
  * SILVERAM word across the full width. The newsletter keeps its consent checkbox and its existing API call unchanged.
  */
 export default function FooterSection() {

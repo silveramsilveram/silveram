@@ -5,7 +5,7 @@ import { PROMISES } from '../data/content';
 const TILTS = [-2, 1.5, 1.5, -1.5] as const;
 
 /**
- * "Silveram is always": a central midnight blob with four outlined notes around it. The notes are the site's
+ * "Silveram is always": a central burgundy blob with four outlined notes around it. The notes are the site's
  * existing promises, nothing more. On phones the blob leads and the notes stack beneath it.
  */
 export default function PromisesSection() {

@@ -13,7 +13,7 @@ import { useApiQuery } from '@/services/useApiQuery';
 import type { DashboardSummary, OrderRow } from '@/types/api';
 import { compactOrderColumns, orderRef } from '../orders/columns';
 
-const NAVY = 'var(--sv-chart-1)';
+const BRAND = 'var(--sv-chart-1)';
 const CHAMPAGNE = 'var(--sv-chart-3)';
 const pct = (value: number | null) => (value === null ? '—' : `${Math.round(value * 1000) / 10}%`);
 
@@ -96,7 +96,7 @@ function Body({ data, stale }: { data: DashboardSummary; stale: boolean }) {
         <h2>Sales by {data.groupBy}</h2>
         <BarChart
           data={chartData}
-          series={[{ name: 'Gross order value', color: NAVY }, { name: 'Online collections', color: CHAMPAGNE }]}
+          series={[{ name: 'Gross order value', color: BRAND }, { name: 'Online collections', color: CHAMPAGNE }]}
           format={formatPaise}
           formatAxis={formatPaiseCompact}
           ariaLabel={`Gross order value and online collections by ${data.groupBy}`}

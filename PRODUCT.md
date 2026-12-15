@@ -46,7 +46,7 @@ An editorial, premium and youthful silver jewellery brand. Unlike heavy traditio
 
 - Name: Silveram
 - Voice: calm, clear and quietly confident. Plain language in sentence case, specific rather than promotional, never exaggerated.
-- Visual language: editorial lookbook. Photography leads; League Spartan throughout; Midnight Navy, Ivory and Sterling Silver palette; flat surfaces; 2px corners; light theme only. See DESIGN.md.
+- Visual language: editorial lookbook. Photography leads; League Spartan throughout; Burgundy, Ivory and Sterling Silver palette; flat surfaces; 2px corners; light theme only. See DESIGN.md.
 
 ## Evidence on Hand
 

@@ -11,15 +11,15 @@ import HeroSection from '../features/storefront/components/HeroSection';
 
 /** [token, hex, role, measured pairing] from DESIGN.md. */
 const SWATCHES: Array<[string, string, string, string]> = [
-  ['Midnight Navy', '#182D49', 'Brand anchor', '13.0:1 with ivory'],
-  ['Deep Midnight', '#101F34', 'Pressed, deep scenes', '15.5:1 with ivory'],
-  ['Soft Midnight', '#243F63', 'Hover', '10.0:1 with ivory'],
-  ['Steel Navy', '#385575', 'Supporting tint', '7.2:1 with ivory'],
-  ['Ivory', '#F8F7F4', 'Canvas', '13.0:1 with navy'],
-  ['Soft Stone', '#EEECE7', 'Mat', '11.8:1 with navy'],
-  ['Ice Blue', '#DCE6F0', 'Promo scene', '11.0:1 with navy'],
-  ['Champagne', '#D9C5A3', 'Gifting accent', '8.3:1 with navy'],
-  ['Sterling Silver', '#A7ADB5', 'Decor; text on navy only', '6.2:1 on navy, 2.1:1 on ivory'],
+  ['Burgundy', '#42222F', 'Primary: brand anchor', '13.1:1 with ivory'],
+  ['Deep Burgundy', '#2E1520', 'Pressed, deep scenes', '15.8:1 with ivory'],
+  ['Soft Burgundy', '#5A3042', 'Hover', '10.1:1 with ivory'],
+  ['Wine', '#744050', 'Supporting tint', '7.6:1 with ivory'],
+  ['Ivory', '#F8F7F4', 'Canvas', '13.1:1 with burgundy'],
+  ['Soft Stone', '#EEECE7', 'Mat', '11.9:1 with burgundy'],
+  ['Rose Blush', '#F1E2E3', 'Secondary: promo scene', '11.1:1 with burgundy'],
+  ['Champagne', '#D9C5A3', 'Secondary: gifting accent', '8.3:1 with burgundy'],
+  ['Sterling Silver', '#AAA5A7', 'Decor; text on burgundy only', '5.8:1 on burgundy, 2.3:1 on ivory'],
 ];
 
 function Section({ title, scene = 'scene-canvas', children }: { title: string; scene?: string; children: React.ReactNode }) {
@@ -93,7 +93,7 @@ function Preview() {
         <p className="label-mono-sm mt-6 scene-body">Hover compresses the underside, press flattens it. Tab to see the focus ring.</p>
       </Section>
 
-      <Section title="Stamps, dashed rules, form field" scene="scene-ice">
+      <Section title="Stamps, dashed rules, form field" scene="scene-blush">
         <div className="flex flex-wrap items-center gap-4">
           <Stamp>Devotional frames</Stamp>
           <Stamp>Kada &amp; bangles</Stamp>
@@ -116,7 +116,7 @@ function Preview() {
         <div className="grid gap-6 md:grid-cols-3">
           <div className="group">
             <div className="media-zoom">
-              <Media src="/images/products/silver-frame-03.webp" alt="Silver Frame in a navy gift box" width={508} height={508} ratio="1 / 1" radius="media" />
+              <Media src="/images/products/silver-frame-03.webp" alt="Silver Frame in a gift box" width={508} height={508} ratio="1 / 1" radius="media" />
             </div>
             <p className="ed-product mt-4">Silver Frame</p>
             <p className="label-mono-sm">508 × 508, shown at native size</p>

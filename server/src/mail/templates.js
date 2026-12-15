@@ -131,7 +131,7 @@ export function cartSavedEmail(config, { name, lines }) {
           <td style="padding:12px 0;text-align:right;font-weight:bold">${escapeHtml(formatInr(total))}</td>
         </tr>
       </table>
-      ${link ? `<p style="margin:20px 0"><a href="${escapeHtml(link)}" style="background:#182d49;color:#fff;padding:12px 22px;text-decoration:none;border-radius:2px;display:inline-block">Return to your bag</a></p>` : ''}
+      ${link ? `<p style="margin:20px 0"><a href="${escapeHtml(link)}" style="background:#42222f;color:#fff;padding:12px 22px;text-decoration:none;border-radius:2px;display:inline-block">Return to your bag</a></p>` : ''}
       <p style="font-size:13px;color:#555">Prices and availability are confirmed when you place your order. If this was not you, you can ignore this email.</p>
     </div>
   </div>

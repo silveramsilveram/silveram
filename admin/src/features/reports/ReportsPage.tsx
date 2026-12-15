@@ -64,7 +64,7 @@ export default function ReportsPage() {
       <div className="sv-grid two">
         {REPORTS.map((report) => (
           <Card key={report.kind} title={report.title} styles={{ header: { fontFamily: 'var(--font-display)', fontSize: 22, fontWeight: 400 } }}
-            style={highlight === report.kind ? { borderColor: 'var(--navy)' } : undefined}>
+            style={highlight === report.kind ? { borderColor: 'var(--brand)' } : undefined}>
             <p className="muted">{report.description}</p>
             {errors[report.kind] ? <Alert type="error" showIcon message={errors[report.kind]} style={{ marginBottom: 12 }} role="alert" /> : null}
             <Button type="primary" icon={<DownloadOutlined />} loading={busy === report.kind} disabled={busy !== null && busy !== report.kind} onClick={() => run(report)}>
