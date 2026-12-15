@@ -45,7 +45,7 @@ export function setPageMeta({ title, description, path, image, noindex = false }
   const url = absoluteUrl(path ?? window.location.pathname);
   setMeta('meta[property="og:url"]', 'property', 'og:url', url);
   setCanonical(url);
-  const imageUrl = absoluteUrl(image ?? '/images/products/silver-frame-01.webp');
+  const imageUrl = absoluteUrl(image ?? '/images/share/silveram.jpg');
   setMeta('meta[property="og:image"]', 'property', 'og:image', imageUrl);
   setMeta('meta[name="twitter:image"]', 'name', 'twitter:image', imageUrl);
 }

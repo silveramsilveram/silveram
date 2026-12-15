@@ -53,7 +53,7 @@ export default function LookCloselySection() {
             ))}
           </div>
 
-          <div id="look-panel" role="tabpanel" aria-labelledby={`look-tab-${point.id}`} className="rule-dashed mt-8 pt-6">
+          <div id="look-panel" role="tabpanel" aria-labelledby={`look-tab-${point.id}`} className="rule-line mt-8 pt-6">
             <h3 className="ed-h3">{point.title}</h3>
             <p className="scene-body mt-3 font-sans text-lg leading-relaxed">{point.text}</p>
             {product && (

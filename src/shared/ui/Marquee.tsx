@@ -24,7 +24,7 @@ export default function Marquee({ items, label, compact = false, className = '' 
       {items.map((item, index) => (
         <span
           key={`${item}-${index}`}
-          className={`${compact ? 'label-mono-sm gap-8' : 'label-mono gap-12'} inline-flex items-center whitespace-nowrap`}
+          className={`${compact ? 'label-small-sm gap-8' : 'label-small gap-12'} inline-flex items-center whitespace-nowrap`}
         >
           {item}
           <span aria-hidden="true" className="inline-block h-1.5 w-1.5 rotate-45 border border-current" />

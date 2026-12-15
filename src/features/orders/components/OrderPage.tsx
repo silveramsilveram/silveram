@@ -109,8 +109,8 @@ export default function OrderPage({ orderId }: { orderId: string }) {
   }, [orderId, user, authStatus, clearCart, clearInfo]);
 
   return (
-    <main id="main-content" tabIndex={-1} className="focus:outline-none">
-      <div className="page-container pb-20 pt-8 md:pb-28 md:pt-12">
+    <main id="main-content" tabIndex={-1} className="scene scene-canvas focus:outline-none">
+      <div className="page-container-wide min-h-[60vh] pb-20 pt-8 md:pb-28 md:pt-12">
         {state.kind === 'loading' && (
           <p className="type-body text-text-secondary" role="status">
             Loading your order…
@@ -119,7 +119,7 @@ export default function OrderPage({ orderId }: { orderId: string }) {
 
         {state.kind === 'needsLookup' && (
           <div className="max-w-md">
-            <h1 className="type-h1">Find your order</h1>
+            <h1 className="ed-h1">Find your order</h1>
             <p className="type-body mt-3 text-text-secondary">
               Enter the order reference and the email address you used at checkout.
             </p>
@@ -208,7 +208,7 @@ function OrderDetails({
             <CheckIcon size={28} />
           </span>
         )}
-        <h1 className="type-h1">{confirmed && justPlaced ? 'Thank you for your order' : 'Your order'}</h1>
+        <h1 className="ed-h1">{confirmed && justPlaced ? 'Thank you for your order' : 'Your order'}</h1>
         <p className="type-body-lg mt-3 text-text-secondary">
           {order.guest
             ? `We have emailed your confirmation to ${order.email}.`
@@ -217,12 +217,12 @@ function OrderDetails({
       </div>
 
       {order.paymentMethod === 'test' && (
-        <p className="mt-6 border border-dashed border-brand-primary/50 bg-surface-white p-4 text-center text-sm">
+        <p className="mt-6 panel p-4 text-center text-sm">
           This was a <strong>test order</strong> with a simulated payment. No money was charged.
         </p>
       )}
 
-      <dl className="mt-8 grid gap-4 border border-border bg-surface-white p-6 text-sm sm:grid-cols-3">
+      <dl className="mt-8 grid gap-4 panel p-6 text-sm sm:grid-cols-3">
         <div>
           <dt className="type-eyebrow text-text-muted">Reference</dt>
           <dd className="mt-1 break-all font-mono">{order.id}</dd>
@@ -241,7 +241,7 @@ function OrderDetails({
       </dl>
 
       {canRetryPayment && (
-        <section className="mt-6 border border-border bg-surface-white p-5">
+        <section className="mt-6 panel p-5">
           <h2 className="font-semibold">Payment is still pending</h2>
           <p className="mt-2 text-sm leading-relaxed text-text-secondary">
             If you completed payment, do not pay again; this order will update when Cashfree confirms it.
@@ -260,8 +260,8 @@ function OrderDetails({
       )}
 
       {order.status === 'placed_cod' && (
-        <section aria-labelledby="next-heading" className="mt-8 border border-border bg-surface-white p-6">
-          <h2 id="next-heading" className="type-h3">What happens next</h2>
+        <section aria-labelledby="next-heading" className="mt-8 panel p-6">
+          <h2 id="next-heading" className="ed-h3">What happens next</h2>
           <ol className="mt-4 space-y-4 text-sm">
             {[
               ['Order placed', 'We have received your order.', true],
@@ -270,7 +270,7 @@ function OrderDetails({
               ['Delivered, pay in cash', `Pay ${money(order.amountInPaise)} to the delivery partner.`, false],
             ].map(([title, detail, done]) => (
               <li key={String(title)} className="flex gap-3">
-                <span className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[0.65rem] ${done ? 'bg-brand-primary text-surface-primary' : 'border border-border-strong text-text-muted'}`}>
+                <span className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[0.75rem] ${done ? 'bg-brand-primary text-surface-primary' : 'border border-border-strong text-text-muted'}`}>
                   {done ? '✓' : ''}
                 </span>
                 <span>
@@ -288,7 +288,7 @@ function OrderDetails({
       )}
 
       <section aria-labelledby="items-heading" className="mt-8">
-        <h2 id="items-heading" className="type-h3">
+        <h2 id="items-heading" className="ed-h3">
           Items
         </h2>
         <ul className="mt-4 divide-y divide-border border-y border-border">
@@ -340,7 +340,7 @@ function OrderDetails({
             {paymentText(order)}
           </p>
           {order.paymentMethod === 'cod' && order.status === 'placed_cod' && (
-            <p className="mt-2 border border-border bg-surface-white p-3 text-sm leading-relaxed">
+            <p className="mt-2 panel p-3 text-sm leading-relaxed">
               Please keep <strong>{money(order.amountInPaise)}</strong> in cash ready for the delivery partner. We may call you to confirm your order.
             </p>
           )}
@@ -356,7 +356,7 @@ function OrderDetails({
           variant="secondary"
           size="lg"
         >
-          Questions about this order? Chat with us
+          Ask about this order
         </WhatsAppButton>
       </div>
     </div>

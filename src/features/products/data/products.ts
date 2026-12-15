@@ -52,6 +52,8 @@ export interface Product {
   shortDescription?: string;
   description?: string;
   images: ProductImage[];
+  /** Square crop for cards (public/images/card, 720px). Without one, cards use the first photograph. */
+  cardImage?: string;
   /** Optional film. When set (and Cloudinary is configured) sections that show this product can play it. */
   film?: ProductFilm;
   material?: string;
@@ -72,6 +74,7 @@ export const PRODUCTS: Product[] = [
     id: 'product-1',
     sku: 'SV-001',
     slug: 'silver-frame',
+    cardImage: '/images/card/silver-frame.webp',
     name: 'Silver Frame',
     isPlaceholder: false,
     category: 'frame',
@@ -94,6 +97,7 @@ export const PRODUCTS: Product[] = [
     id: 'product-2',
     sku: 'SV-002',
     slug: 'silver-kada',
+    cardImage: '/images/card/silver-kada.webp',
     name: 'Silver Kada',
     isPlaceholder: false,
     category: 'bangle',
@@ -111,6 +115,7 @@ export const PRODUCTS: Product[] = [
     id: 'product-3',
     sku: 'SV-003',
     slug: 'peacock-ring',
+    cardImage: '/images/card/peacock-ring.webp',
     name: 'Peacock Ring',
     isPlaceholder: false,
     category: 'ring',
@@ -129,6 +134,7 @@ export const PRODUCTS: Product[] = [
     id: 'product-4',
     sku: 'SV-004',
     slug: 'chapka',
+    cardImage: '/images/card/chapka.webp',
     name: 'Chapka',
     isPlaceholder: false,
     category: 'uncategorised',
@@ -144,6 +150,7 @@ export const PRODUCTS: Product[] = [
     id: 'product-5',
     sku: 'SV-005',
     slug: 'shiv-locket',
+    cardImage: '/images/card/shiv-locket.webp',
     name: 'Shiv Locket',
     isPlaceholder: false,
     category: 'necklace',
@@ -159,6 +166,7 @@ export const PRODUCTS: Product[] = [
     id: 'product-6',
     sku: 'SV-006',
     slug: 'adipurush-locket',
+    cardImage: '/images/card/adipurush-locket.webp',
     name: 'Adipurush Locket',
     isPlaceholder: false,
     category: 'necklace',
@@ -174,6 +182,7 @@ export const PRODUCTS: Product[] = [
     id: 'product-7',
     sku: 'SV-007',
     slug: 'kurta-pin',
+    cardImage: '/images/card/kurta-pin.webp',
     name: 'Kurta Pin',
     isPlaceholder: false,
     category: 'uncategorised',

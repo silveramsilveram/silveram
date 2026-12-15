@@ -13,7 +13,7 @@ import { preloadCashfree } from '@/features/checkout/lib/cashfree';
 import AnnouncementBar from '@/features/storefront/components/AnnouncementBar';
 import EditorialPromise from '@/features/storefront/components/EditorialPromise';
 import FaqSection from '@/features/storefront/components/FaqSection';
-import FooterSection from '@/features/storefront/components/FooterSection';
+import FooterSection, { CheckoutFooter } from '@/features/storefront/components/FooterSection';
 import GiftingSection from '@/features/storefront/components/GiftingSection';
 import Header from '@/features/storefront/components/Header';
 import HeroSection from '@/features/storefront/components/HeroSection';
@@ -98,6 +98,7 @@ function HomePage() {
 
 function Storefront() {
   const route = useRoute();
+  const isCheckout = route.name === 'checkout' || route.name === 'payment';
   useLinkInterception();
   useSignedInCartSync();
 
@@ -116,7 +117,7 @@ function Storefront() {
     <>
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-[2px] focus:bg-brand-primary focus:px-4 focus:py-3 focus:text-sm focus:font-semibold focus:text-surface-primary"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-[var(--radius-media)] focus:bg-brand-primary focus:px-4 focus:py-3 focus:text-sm focus:font-semibold focus:text-surface-primary"
       >
         Skip to main content
       </a>
@@ -129,7 +130,7 @@ function Storefront() {
           <Header />
           <Suspense
             fallback={
-              <p className="page-container py-16 text-sm text-text-secondary" role="status">
+              <p className="page-container-wide min-h-[60vh] py-16 text-text-secondary" role="status">
                 Loading…
               </p>
             }
@@ -150,7 +151,7 @@ function Storefront() {
         </>
       )}
 
-      <FooterSection />
+      {isCheckout ? <CheckoutFooter /> : <FooterSection />}
 
       {/* Focused checkout: no floating chat button over the bag / checkout actions. */}
       {!['cart', 'checkout', 'payment'].includes(route.name) && <FloatingWhatsApp />}

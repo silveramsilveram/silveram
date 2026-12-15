@@ -2,11 +2,10 @@ import { WhatsAppButton, buildGeneralMessage } from '@/features/whatsapp';
 import { SITE } from '@/shared/config/site';
 import { buttonClasses } from '@/shared/ui/Button';
 import Media from '@/shared/ui/Media';
-import Stamp from '@/shared/ui/Stamp';
 import { VISIT } from '../data/content';
 
 /**
- * The shop in Motihari: a large statement and a dashed address card with working directions, phone and WhatsApp links.
+ * The shop in Motihari: a statement and an address card with working directions, phone and WhatsApp links.
  * Everything shown comes from SITE (the same verified details as the footer). A photograph of the shop can be added
  * later through VISIT.image; the layout already reserves its slot and renders nothing until one exists.
  */
@@ -32,7 +31,7 @@ export default function VisitSection() {
         )}
 
         <div className="lg:col-span-7">
-          <h2 id="visit-heading" className="ed-display">
+          <h2 id="visit-heading" className="ed-h1 max-w-[14ch]">
             {VISIT.statement}
           </h2>
           <p className="scene-body mt-6 max-w-lg font-sans text-lg leading-relaxed">{VISIT.description}</p>
@@ -49,11 +48,8 @@ export default function VisitSection() {
         </div>
 
         <div className={image ? 'lg:col-span-12' : 'lg:col-span-5'}>
-          <div className="frame-dashed p-7 md:p-9">
-            <Stamp>
-              {SITE.address.locality}, {SITE.address.region}
-            </Stamp>
-            <address className="mt-5 font-sans text-lg not-italic leading-relaxed">
+          <div className="frame-line bg-surface-primary p-7 md:p-10">
+            <address className="font-sans text-lg not-italic leading-relaxed">
               <strong className="font-semibold">{SITE.legalName}</strong>
               <br />
               {SITE.address.lines.map((line) => (

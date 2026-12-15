@@ -44,9 +44,9 @@ export default function AuthPage({ mode }: { mode: AuthMode }) {
           <h1 className="ed-display">{copy.title}</h1>
           <p className="scene-body mt-5 max-w-md font-sans text-lg leading-relaxed">{copy.lead}</p>
         </div>
-        <div className="frame-dashed max-w-xl p-6 md:p-9 lg:col-span-6 lg:col-start-7">
+        <div className="panel max-w-xl p-6 md:p-9 lg:col-span-6 lg:col-start-7 lg:max-w-none">
           <AuthForm key={mode} mode={mode} initialEmail={getAuthEmail()} />
-          <p className="type-body rule-dashed mt-8 pt-6 text-text-secondary">
+          <p className="type-body rule-line mt-8 pt-6 text-text-secondary">
             {copy.switchText}{' '}
             <a href={copy.switchHref} className="font-medium text-brand-primary underline underline-offset-4">
               {copy.switchLabel}

@@ -39,13 +39,14 @@
   --font-sans: var(--font-family-base);
   /* Instrument Serif: display headlines, editorial statements, product names. */
   --font-display: "Instrument Serif", "Iowan Old Style", "Palatino Linotype", Georgia, "Times New Roman", serif;
-  /* Courier Prime: small labels, metadata, captions only. */
-  --font-mono: "Courier Prime", "Courier New", Courier, ui-monospace, monospace;
+  /* System monospace, for order references only. */
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 
   /* Shape */
-  --radius-sm: 2px; /* legacy: commerce pages until they are migrated */
-  --radius-field: 8px;
-  --radius-media: 20px;
+  /* One corner for photographs, panels and fields. The arch (.arch) is the only other photo shape. */
+  --radius-sm: 4px;
+  --radius-field: 4px;
+  --radius-media: 4px;
   --radius-pill: 9999px;
 
   /* Layout */

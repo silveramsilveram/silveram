@@ -38,7 +38,7 @@ interface OrderResponse {
 /** Online payment (UPI / cards) is not approved yet: it shows as "Coming soon" until a gateway is switched on. */
 const onlineAvailable = isCashfreeEnabled || isTestPaymentEnabled;
 
-/** Checkout page 2 of 2: choose how to pay. Cash on delivery is primary; UPI and cards are coming soon. */
+/** Checkout page 2 of 2: choose how to pay. Cash on delivery is primary; online payment shows when Cashfree is on. */
 export default function CheckoutPaymentPage() {
   const { user } = useAuth();
   const { cart, subtotal, clearCart } = useCart();
@@ -63,9 +63,9 @@ export default function CheckoutPaymentPage() {
 
   if (!isCheckoutEnabled || cart.length === 0 || !info) {
     return (
-      <main id="main-content" tabIndex={-1} className="page-container pb-24 pt-12 focus:outline-none">
-        <h1 className="type-h1">Payment</h1>
-        <p className="type-body-lg mt-4 text-text-secondary">
+      <main id="main-content" tabIndex={-1} className="page-container-wide min-h-[60vh] pb-24 pt-12 text-brand-primary focus:outline-none">
+        <h1 className="ed-h1">Payment</h1>
+        <p className="mt-4 text-lg leading-relaxed text-text-secondary">
           {cart.length === 0 ? 'Your bag is empty.' : 'Please enter your delivery details first.'}
         </p>
         <a href={cart.length === 0 ? '/shop' : '/checkout'} className={buttonClasses('primary', 'lg', 'mt-8')}>
@@ -204,9 +204,9 @@ export default function CheckoutPaymentPage() {
     flags: { badge?: string; comingSoon?: boolean } = {},
   ) => (
     <label
-      className={`flex items-start gap-3 border p-4 ${
+      className={`flex items-start gap-3 rounded-[var(--radius-media)] border p-4 transition-colors duration-[250ms] ${
         flags.comingSoon ? 'cursor-not-allowed bg-surface-secondary/60 opacity-70' : 'cursor-pointer'
-      } ${option === value && !flags.comingSoon ? 'border-brand-primary bg-surface-white' : 'border-border'}`}
+      } ${option === value && !flags.comingSoon ? 'border-brand-primary bg-surface-white shadow-[inset_0_0_0_1px_var(--color-brand-primary)]' : 'border-border bg-surface-white hover:border-text-muted'}`}
     >
       <input
         type="radio"
@@ -218,10 +218,10 @@ export default function CheckoutPaymentPage() {
           setOption(value);
           setError('');
         }}
-        className="mt-1 accent-brand-primary"
+        className="mt-0.5 size-5 shrink-0 accent-brand-primary"
       />
       <span className="flex-1">
-        <strong className="flex flex-wrap items-center gap-2 text-sm">
+        <strong className="flex flex-wrap items-center gap-2">
           {title}
           {flags.badge && (
             <span className="rounded-full bg-brand-primary px-2 py-0.5 text-xs font-semibold text-surface-primary">
@@ -234,14 +234,14 @@ export default function CheckoutPaymentPage() {
             </span>
           )}
         </strong>
-        <span className="text-sm text-text-muted">{detail}</span>
+        <span className="text-[0.9375rem] leading-relaxed text-text-secondary">{detail}</span>
       </span>
     </label>
   );
 
   return (
     <CheckoutFrame step={2} title="Payment">
-      <div className="mb-8 grid gap-4 border border-border bg-surface-white p-5 text-sm sm:grid-cols-2">
+      <div className="panel mb-8 grid gap-4 p-5 text-[0.9375rem] sm:grid-cols-2">
         <div>
           <p className="type-eyebrow text-text-muted">Contact</p>
           <p className="mt-1 break-all">{email}</p>
@@ -257,14 +257,14 @@ export default function CheckoutPaymentPage() {
             {info.landmark ? `, near ${info.landmark}` : ''}, {info.city}, {info.state} {info.postalCode}
           </p>
         </div>
-        <a href="/checkout" className="text-text-secondary underline underline-offset-4 hover:text-text-primary sm:col-span-2">
+        <a href="/checkout" className="inline-flex min-h-11 items-center justify-self-start text-text-secondary underline underline-offset-4 hover:text-text-primary sm:col-span-2">
           Change details
         </a>
       </div>
 
       <form className="space-y-6" onSubmit={(event) => void submit(event)} noValidate>
         <fieldset className="space-y-3">
-          <legend className="mb-3 text-lg font-medium">Choose how to pay</legend>
+          <legend className="form-heading mb-3">Choose how to pay</legend>
 
           {isCodEnabled && optionCard('cod', 'Cash on delivery', 'Pay in cash when your order arrives at your door.', { badge: 'Recommended' })}
 
@@ -280,7 +280,7 @@ export default function CheckoutPaymentPage() {
         </fieldset>
 
         {option === 'cod' && (
-          <div className="border border-border bg-surface-white p-5 text-sm leading-relaxed text-text-secondary">
+          <div className="panel p-5 text-[0.9375rem] leading-relaxed text-text-secondary">
             <p className="font-medium text-text-primary">How cash on delivery works</p>
             <ul className="mt-2 list-disc space-y-1 pl-5">
               <li>Place your order now. You pay nothing today.</li>

@@ -2,8 +2,9 @@
  * Store policies. Plain data, so each policy is edited in one place.
  *
  * Every policy is a DRAFT until the owner has filled the `[OWNER INPUT REQUIRED: ...]` markers and a
- * lawyer has reviewed the text (`[LEGAL REVIEW REQUIRED: ...]`). Markers are shown to the reader in a
- * highlighted style and the page lists how many are open, so nothing unresolved is published quietly.
+ * lawyer has reviewed the text (`[LEGAL REVIEW REQUIRED: ...]`). The markers are notes to the store: they are
+ * shown, highlighted and counted, only while developing. Customers see "to be confirmed" in their place and a line at the
+ * top asking them to check with us (see `customerText`), so an open detail is never hidden and never reads as settled.
  * Set `draft: false` on a policy only when its markers are gone and it has been approved.
  *
  * Do not add a fact here that the business has not confirmed (see docs/SILVERAM_BUSINESS_INFORMATION_CHECKLIST.md).
@@ -434,7 +435,7 @@ export const POLICIES: Record<PolicyId, Policy> = {
         heading: 'Contact for privacy requests',
         paragraphs: [
           `Write to ${support}, or to the Grievance Officer. ${need('a dedicated privacy contact, if you set one up. Do not name a Data Protection Officer unless one has been appointed')}`,
-          `We will answer within ${need('number of days')}.`,
+          `Time to reply: ${need('number of days')}`,
         ],
       },
       {
@@ -563,4 +564,33 @@ export const MARKER = /(\[(?:OWNER INPUT REQUIRED|LEGAL REVIEW REQUIRED): [^\]]*
 export function countMarkers(policy: Policy): number {
   const text = [policy.summary, ...policy.sections.flatMap((s) => [...(s.paragraphs ?? []), ...(s.items ?? [])])].join('\n');
   return text.match(MARKER)?.length ?? 0;
+}
+
+/**
+ * A policy line as a customer should read it. An open detail after a label ("Dispatch: ...") reads "to be confirmed";
+ * a note added after a finished sentence is dropped. Returns null when the line was nothing but notes.
+ */
+export function customerText(text: string): string | null {
+  const open = new RegExp(MARKER.source);
+  const result = text
+    .replace(new RegExp(`:\\s*${MARKER.source}`), ': to be confirmed')
+    .replace(MARKER, '')
+    .replace(/\s+([.,])/g, '$1')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+  return open.test(text) && !/[a-z]/i.test(result) ? null : result;
+}
+
+/** The policy with customer wording throughout. A section left empty says so instead of disappearing. */
+export function customerPolicy(policy: Policy): Policy {
+  const clean = (lines?: string[]) => lines?.map(customerText).filter((line): line is string => line !== null);
+  return {
+    ...policy,
+    sections: policy.sections.map((section) => {
+      const paragraphs = clean(section.paragraphs);
+      const items = clean(section.items);
+      const empty = !paragraphs?.length && !items?.length;
+      return { ...section, paragraphs: empty ? ['To be confirmed. Please ask us before you order.'] : paragraphs, items };
+    }),
+  };
 }

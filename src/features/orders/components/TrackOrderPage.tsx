@@ -19,7 +19,7 @@ export default function TrackOrderPage() {
             If you have an account, <a href="/signin" className="underline underline-offset-4">sign in</a> to see all your orders.
           </p>
         </div>
-        <div className="frame-dashed max-w-xl p-6 md:p-9 lg:col-span-6 lg:col-start-7">
+        <div className="panel max-w-xl p-6 md:p-9 lg:col-span-6 lg:col-start-7 lg:max-w-none">
           <OrderLookupForm />
         </div>
       </div>

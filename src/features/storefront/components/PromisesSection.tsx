@@ -21,7 +21,7 @@ export default function PromisesSection() {
         className={`oval-note flex flex-col items-center justify-center px-8 py-10 text-center md:px-12 md:py-12 ${className}`}
         style={{ transform: `rotate(${TILTS[index]}deg)` } as CSSProperties}
       >
-        <h3 className="label-mono label-mono-strong">{item.title}</h3>
+        <h3 className="label-small label-small-strong">{item.title}</h3>
         <p className="scene-body mt-2 max-w-[17rem] font-sans text-base leading-relaxed">{item.description}</p>
       </li>
     );

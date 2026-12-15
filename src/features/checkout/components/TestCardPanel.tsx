@@ -41,7 +41,7 @@ function Banner() {
 }
 
 const helperButton =
-  'min-h-11 rounded-[2px] border border-border-strong px-3 text-xs hover:bg-surface-secondary';
+  'min-h-11 rounded-[var(--radius-media)] border border-border-strong px-3 text-xs hover:bg-surface-secondary';
 
 export function TestUpiPanel({ upiId, onChange }: { upiId: string; onChange: (upiId: string) => void }) {
   return (
