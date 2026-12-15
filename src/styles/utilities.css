@@ -74,7 +74,7 @@
   .field {
     width: 100%;
     min-height: 2.75rem;
-    /* text-muted (#5e6471) keeps the outline above 3:1 on white and ivory; border-strong is only ~2.3:1. */
+    /* text-muted (#665b5e) keeps the outline above 3:1 on white and ivory; border-strong is only ~2.3:1. */
     border: 1px solid var(--color-text-muted);
     border-radius: var(--radius-field);
     background: var(--color-surface-white);
@@ -119,7 +119,7 @@
   transform: none;
 }
 
-/* Silver-toned lighting for the navy hero/story surfaces (no gradients on UI chrome). */
+/* Silver-toned lighting for the burgundy hero/story surfaces (no gradients on UI chrome). */
 .silver-light {
   background-color: var(--color-brand-primary);
   background-image:
@@ -144,7 +144,7 @@ details > summary::after {
 details[open] > summary::after { content: "\2212"; }
 
 /* =============================================================================
- * Midnight Editorial system (Milestone 2).
+ * Burgundy Editorial system (Milestone 2).
  * Scenes, editorial type, pill actions, stamps, dashed rules and decorative motion.
  * New names are prefixed (scene-, ed-, label-, btn-pill, stamp, rule-, marquee) so the
  * legacy .type-* classes keep working until each page is migrated.
@@ -191,8 +191,8 @@ details[open] > summary::after { content: "\2212"; }
     --scene-body: color-mix(in srgb, var(--color-surface-primary) 82%, transparent);
     --scene-line: color-mix(in srgb, var(--color-accent-silver) 70%, transparent);
   }
-  .scene-ice {
-    --scene-bg: var(--color-ice);
+  .scene-blush {
+    --scene-bg: var(--color-blush);
     --scene-fg: var(--color-brand-primary);
     --scene-body: var(--color-text-secondary);
     --scene-line: color-mix(in srgb, var(--color-brand-primary) 45%, transparent);

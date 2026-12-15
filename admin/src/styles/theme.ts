@@ -12,7 +12,7 @@ export const silveramTheme: ThemeConfig = {
     colorPrimary: cssToken('--sv-primary'),
     colorPrimaryHover: cssToken('--sv-primary-hover'),
     colorPrimaryActive: cssToken('--sv-primary-active'),
-    colorInfo: cssToken('--sv-steel'),
+    colorInfo: cssToken('--sv-wine'),
     colorSuccess: cssToken('--sv-success'),
     colorWarning: cssToken('--sv-warning'),
     colorError: cssToken('--sv-danger'),
@@ -31,7 +31,7 @@ export const silveramTheme: ThemeConfig = {
     borderRadius: 8,
     controlHeight: 40,
     boxShadow: 'none',
-    boxShadowSecondary: '0 8px 24px rgb(16 31 52 / 0.12)',
+    boxShadowSecondary: '0 8px 24px rgb(46 21 32 / 0.12)',
     wireframe: false,
   },
   components: {

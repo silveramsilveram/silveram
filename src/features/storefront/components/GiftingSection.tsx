@@ -8,7 +8,7 @@ import { ArrowRightIcon } from '@/shared/ui/icons';
 import { GIFTING } from '../data/content';
 
 /**
- * Gifting scene on midnight navy: three rounded photographs, each linking to its piece. Gift presentation is
+ * Gifting scene on burgundy: three rounded photographs, each linking to its piece. Gift presentation is
  * handled by asking the store (WhatsApp is for questions only), so no packaging is promised here.
  */
 export default function GiftingSection() {

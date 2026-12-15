@@ -12,7 +12,7 @@ function Lightbox({ image, onClose }: { image: Product['images'][number]; onClos
 
   return (
     <div
-      className="on-navy fixed inset-0 z-50 flex flex-col bg-brand-primary/95"
+      className="on-deep fixed inset-0 z-50 flex flex-col bg-brand-primary/95"
       role="dialog"
       aria-modal="true"
       aria-label="Enlarged product image"

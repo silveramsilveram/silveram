@@ -19,7 +19,7 @@ const slides: Slide[] = FEATURED.slides.flatMap(({ productId, imageIndex }) => {
 });
 
 /**
- * Featured piece carousel on an ice-blue scene: copy and actions on the left, the photograph (or the product's film,
+ * Featured piece carousel on a rose-blush scene: copy and actions on the left, the photograph (or the product's film,
  * once one is added) in a dashed frame on the right. Previous/next buttons and the Left/Right arrow keys both work;
  * the slide change is announced politely to screen readers. Photographs never exceed their native width.
  */
@@ -45,7 +45,7 @@ export default function FeaturedCampaign() {
       aria-roledescription="carousel"
       aria-label="Featured pieces"
       onKeyDown={onKeyDown}
-      className="scene scene-ice py-14 md:py-20"
+      className="scene scene-blush py-14 md:py-20"
     >
       <div className="page-container-wide grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
         <div className="lg:col-span-5">

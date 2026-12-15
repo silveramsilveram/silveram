@@ -1,22 +1,22 @@
 ---
 name: Silveram
-description: Midnight Editorial design system for Silveram silver jewellery and gifting. Light-first editorial scenes anchored on midnight navy, set in Instrument Serif, Courier Prime and League Spartan.
+description: Burgundy Editorial design system for Silveram silver jewellery and gifting. Light-first editorial scenes anchored on burgundy, set in Instrument Serif, Courier Prime and League Spartan.
 colors:
-  brand-primary: "#182d49"
-  brand-primary-hover: "#243f63"
-  brand-primary-active: "#101f34"
-  steel-navy: "#385575"
+  brand-primary: "#42222f"
+  brand-primary-hover: "#5a3042"
+  brand-primary-active: "#2e1520"
+  wine: "#744050"
   surface-primary: "#f8f7f4"
   surface-secondary: "#eeece7"
   surface-white: "#ffffff"
-  ice: "#dce6f0"
+  blush: "#f1e2e3"
   champagne: "#d9c5a3"
-  text-primary: "#20232b"
-  text-secondary: "#4a4f5c"
-  text-muted: "#5e6471"
-  accent-silver: "#a7adb5"
-  border: "#d9dadc"
-  danger: "#9b2c2c"
+  text-primary: "#241f21"
+  text-secondary: "#4f4548"
+  text-muted: "#665b5e"
+  accent-silver: "#aaa5a7"
+  border: "#ddd8d6"
+  danger: "#b3261e"
 typography:
   display:
     fontFamily: "Instrument Serif, Iowan Old Style, Palatino Linotype, Georgia, serif"
@@ -34,15 +34,15 @@ rounded:
   legacy: "2px"
 ---
 
-# Design System: Midnight Editorial
+# Design System: Burgundy Editorial
 
-This replaces "Midnight Silver" (archived at `docs/archive/DESIGN.midnight-silver-v1.md`). Where this file conflicts with the generic recommendations in `.claude/skills/*` or `.agent/skills/*` (no pills, no italics, one typeface, no gradients, 2px radius), **this file wins**. Accessibility, truthful content, performance and the backend freeze are not negotiable. Upstream skill files are not edited.
+This replaces the earlier midnight-navy palette and "Midnight Silver" (archived at `docs/archive/DESIGN.midnight-silver-v1.md`). Where this file conflicts with the generic recommendations in `.claude/skills/*` or `.agent/skills/*` (no pills, no italics, one typeface, no gradients, 2px radius), **this file wins**. Accessibility, truthful content, performance and the backend freeze are not negotiable. Upstream skill files are not edited.
 
 ## Overview
 
 Silveram sells a small collection of silver gifting and jewellery from a physical shop in Motihari, Bihar, and online across India. The storefront is an **editorial jewellery shop**: large serif statements, real photographs at their true size, whole bands of colour that change the mood from one scene to the next, and small typewriter details that feel like a shop label. It is inspired by the structure and craft of Graza's storefront (alternating scenes, pill actions with a layered underside, dashed rules, oval stamps, a marquee, an oversized wordmark) and adapted to jewellery. No Graza brand asset, wording, colour, illustration or photograph is used.
 
-Midnight navy `#182d49` is the anchor and never changes. Light theme only. The mood comes from alternating scenes, scale and photography, not from saturation.
+Burgundy `#42222f` is the anchor and never changes. It is the **primary** colour: hero, gifting and footer scenes, primary actions, headings, focus rings and selection. The **secondary** colours are rose blush `#f1e2e3` (promotional scene), champagne `#d9c5a3` (small gifting accent), soft stone and ivory (surfaces); they support the primary and never replace it. There is no blue anywhere in the interface, only inside product photographs. Light theme only. The mood comes from alternating scenes, scale and photography, not from saturation.
 
 ## Colour
 
@@ -50,22 +50,23 @@ Colour belongs to whole **scenes** (full-width bands), not to individual cards o
 
 | Role | Pair | Ratio | Use |
 | --- | --- | --- | --- |
-| Canvas | navy on ivory | 13.0:1 | default page |
-| Mat | navy on stone | 11.8:1 | alternate band, photo mat |
-| Deep | ivory on navy | 13.0:1 | hero, gifting, footer |
-| Deep | ivory on deep midnight | 15.5:1 | pressed states |
-| Ice | navy on ice | 11.0:1 | promotional scene |
-| Champagne | navy on champagne | 8.3:1 | small gifting accent only |
-| Steel | ivory on steel navy | 7.2:1 | supporting tint |
-| Secondary text | text-secondary on ivory / ice / stone | 7.8 / 6.5 / 6.9:1 | body copy |
-| Muted text | text-muted on ivory / ice | 5.5 / 4.7:1 | fine print, field outlines |
-| Silver | silver on navy | 6.2:1 | text-safe on navy only |
-| Silver | silver on ivory / white | 2.1 / 2.3:1 | **decorative only**, never text, never the only edge of a control |
+| Canvas | burgundy on ivory | 13.1:1 | default page |
+| Mat | burgundy on stone | 11.9:1 | alternate band, photo mat |
+| Deep | ivory on burgundy | 13.1:1 | hero, gifting, footer |
+| Deep | ivory on deep burgundy | 15.8:1 | pressed states |
+| Blush | burgundy on blush | 11.1:1 | promotional scene |
+| Champagne | burgundy on champagne | 8.3:1 | small gifting accent only |
+| Wine | ivory on wine | 7.6:1 | supporting tint |
+| Secondary text | text-secondary on ivory / blush / stone | 8.6 / 7.4 / 7.8:1 | body copy |
+| Muted text | text-muted on ivory / blush / white | 6.1 / 5.2 / 6.5:1 | fine print, field outlines |
+| Silver | silver on burgundy | 5.8:1 | text-safe on burgundy only |
+| Silver | silver on ivory / white | 2.3 / 2.4:1 | **decorative only**, never text, never the only edge of a control |
+| Danger | danger on ivory / white | 6.1 / 6.5:1 | errors only |
 
-- **Scenes** are classes: `scene-canvas`, `scene-mat`, `scene-deep`, `scene-ice`, `scene-champagne`. Each sets `--scene-bg`, `--scene-fg`, `--scene-body` and `--scene-line`; use `scene` plus one of them on a section.
-- Use at most one promotional (ice or champagne) scene per screen of content, and keep champagne small.
+- **Scenes** are classes: `scene-canvas`, `scene-mat`, `scene-deep`, `scene-blush`, `scene-champagne`. Each sets `--scene-bg`, `--scene-fg`, `--scene-body` and `--scene-line`; use `scene` plus one of them on a section.
+- Use at most one promotional (blush or champagne) scene per screen of content, and keep champagne small.
 - No olive, citrus, peach or other colours borrowed from another brand.
-- Errors use `danger` only.
+- Errors use `danger` only: a clear red, kept apart from the burgundy brand colour.
 
 ## Typography
 
@@ -92,7 +93,7 @@ Keep reading measure under about 70 characters. Use `text-wrap: balance` on head
 - **Media** (`src/shared/ui/Media.tsx`): one component for photographs and films. Images render at native size with an explicit focal point. Films are silent and muted, play only while visible, and never when the visitor prefers reduced motion, has paused decorative motion or has data-saver on; a visible control plays or pauses. A missing film shows its first-frame still or the neutral placeholder.
 - **Marquee** (`Marquee.tsx`): 20-second linear ticker of short, factual phrases. A pause control switches off all decorative motion site-wide (`useDecorativeMotionPaused`); under reduced motion the strip is static.
 - **CarouselControls**, **Stamp**, **WordSculpture** (container-query sized so the brand word spans the width from 360 to 1440px, decorative and `aria-hidden`).
-- **Form fields** (`.field`): white, 1px `text-muted` outline, 8px radius, navy focus ring.
+- **Form fields** (`.field`): white, 1px `text-muted` outline, 8px radius, burgundy focus ring.
 - **WhatsApp** is a support channel for questions. It is never an ordering action.
 
 ## Motion

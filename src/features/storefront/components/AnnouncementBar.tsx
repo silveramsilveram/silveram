@@ -3,7 +3,7 @@ import { ANNOUNCEMENT_ITEMS } from '../data/content';
 
 /**
  * Compact ticker of facts the site already states. On the homepage it overlays the hero; elsewhere it
- * remains a normal-flow midnight strip. The pause control stops all decorative motion.
+ * remains a normal-flow burgundy strip. The pause control stops all decorative motion.
  */
 export default function AnnouncementBar({ overlay = false }: { overlay?: boolean }) {
   return (
