@@ -12,7 +12,7 @@ export default function ShopPage() {
   }, []);
 
   return (
-    <main id="main-content" tabIndex={-1} className="scene scene-canvas focus:outline-none">
+    <main id="main-content" tabIndex={-1} className="scene scene-canvas shop-edit focus:outline-none">
       <div className="page-container-wide pb-20 pt-10 md:pb-28 md:pt-14">
         <nav aria-label="Breadcrumb" className="font-sans text-sm text-text-secondary">
           <a href="/" className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-text-primary">Home</a>

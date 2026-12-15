@@ -1,3 +1,5 @@
+import { useRef } from 'react';
+import { useInViewOnce } from '@/shared/hooks/useInViewOnce';
 import ProductMedia from '@/features/products/components/ProductMedia';
 import { getProductById, productPath } from '@/features/products/data/products';
 import { WhatsAppButton, buildGeneralMessage } from '@/features/whatsapp';
@@ -10,10 +12,15 @@ import { GIFTING } from '../data/content';
  * handled by asking the store (WhatsApp is for questions only), so no packaging is promised here.
  */
 export default function GiftingSection() {
+  const heading = useRef<HTMLDivElement>(null);
+  const { armed, seen } = useInViewOnce(heading);
   return (
-    <section id="gifting" aria-labelledby="gifting-heading" className="scene scene-deep py-16 md:py-24">
+    <section data-draw={armed && !seen} id="gifting" aria-labelledby="gifting-heading" className="gifting-wrap scene scene-deep py-16 md:py-24">
       <div className="page-container-wide">
-        <div className="rule-dashed pt-6 text-center">
+        <div ref={heading} className="pt-6 text-center">
+          <svg className="gift-ribbon" viewBox="0 0 720 100" fill="none" aria-hidden="true">
+            <path pathLength="1" d="M4 76 C105 76 156 24 236 49 S336 84 360 54 C331 60 294 33 304 19 C316 2 351 28 360 54 C368 22 401 3 413 17 C427 34 386 64 360 54 C342 68 337 83 320 93 M360 54 C378 68 386 86 403 90 M360 54 C429 15 475 76 547 66 S646 37 716 45" />
+          </svg>
           <h2 id="gifting-heading" className="ed-h1 mx-auto max-w-3xl">
             {GIFTING.heading}
           </h2>

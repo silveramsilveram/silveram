@@ -57,12 +57,11 @@ const CheckoutPaymentPage = lazy(loaders.payment);
 
 /** Once the browser is idle, warm the pages a shopper is most likely to open next. */
 function prefetchLikelyRoutes() {
+  const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+  if (connection?.saveData || connection?.effectiveType?.includes('2g')) return;
   const run = () => {
     void loaders.product();
-    void loaders.cart();
-    void loaders.checkout();
-    void loaders.payment();
-    void loaders.auth();
+    void loaders.shop();
   };
   const idle = (window as Window & { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number })
     .requestIdleCallback;

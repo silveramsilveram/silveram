@@ -60,7 +60,7 @@ export default function ProductPage({ slug }: ProductPageProps) {
   const canBuy = product.price !== null && !product.isPlaceholder;
 
   return (
-    <main id="main-content" tabIndex={-1} className="scene scene-canvas focus:outline-none">
+    <main id="main-content" tabIndex={-1} className="scene scene-canvas piece-edit focus:outline-none">
       <div className="page-container-wide pb-16 pt-6 md:pb-24 md:pt-10">
         <nav aria-label="Breadcrumb" className="type-caption mb-6 text-text-secondary">
           <ol className="flex flex-wrap items-center gap-x-2">
@@ -73,7 +73,7 @@ export default function ProductPage({ slug }: ProductPageProps) {
         </nav>
 
         <div className="grid gap-10 lg:grid-cols-12 lg:gap-14">
-          <div className="max-w-[32rem] lg:col-span-6"><ProductGallery product={product} /></div>
+          <div className="piece-gallery lg:col-span-6"><ProductGallery product={product} /></div>
 
           <div className="lg:col-span-5 lg:col-start-7 lg:pt-2">
             <h1 className="ed-h1">{product.name}</h1>
@@ -146,7 +146,7 @@ export default function ProductPage({ slug }: ProductPageProps) {
             </div>
 
             <div className="mt-8">
-              {product.description && <p className="type-body  text-text-secondary">{product.description}</p>}
+              {product.description && product.description !== product.shortDescription && <p className="type-body  text-text-secondary">{product.description}</p>}
             {!product.material && !product.purity && (
               <p className="type-caption mt-4 text-text-muted">
                 Material and purity details have not been verified for this listing. Please message us on WhatsApp before buying if you need these details. <a href="/policy/hallmarking" className="underline underline-offset-4">About purity and hallmarking</a>.

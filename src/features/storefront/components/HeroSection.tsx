@@ -1,69 +1,44 @@
-import type { CSSProperties } from 'react';
-import ProductMedia from '@/features/products/components/ProductMedia';
+import { useState } from 'react';
 import { getProductById, productPath } from '@/features/products/data/products';
-import { buttonClasses } from '@/shared/ui/Button';
+import { formatINR } from '@/shared/lib/money';
 import { ArrowRightIcon } from '@/shared/ui/icons';
-import { HERO } from '../data/content';
+import './collection-edit.css';
 
-const step = (index: number) => ({ '--i': index }) as CSSProperties;
-
-/**
- * First screen: the headline on the left and one real photograph of a real piece on the right, shown at its
- * native size (the photographs are about 920px wide, so a full-bleed hero would be enlarged and go soft).
- * It reads bundled product photographs, so the first screen never depends on a remote site image.
- */
 export default function HeroSection() {
-  const product = getProductById(HERO.productId);
-  const [lineOne, ...rest] = HERO.heading.split(/(?<=\.)\s+/);
-  const lineTwo = rest.join(' ');
+  const product = getProductById('product-5');
+  const [detail, setDetail] = useState(false);
+  if (!product) return null;
 
   return (
-    <section id="home" aria-labelledby="hero-heading" className="scene scene-deep relative isolate overflow-hidden">
-      <div className="page-container-wide grid min-h-[100svh] items-center gap-10 pb-12 pt-32 lg:grid-cols-12 lg:gap-12 lg:pb-16">
-        <div className="lg:col-span-6 lg:pr-6">
-          <h1 id="hero-heading" className="ed-hero">
-            <span className="line-reveal" style={step(0)}>
-              <span>{lineOne}</span>
-            </span>
-            {lineTwo && (
-              <span className="line-reveal ed-italic" style={step(1)}>
-                <span>{lineTwo}</span>
-              </span>
-            )}
-          </h1>
-          <p className="hero-fade-in scene-body mt-6 max-w-md font-sans text-lg leading-relaxed" style={step(2)}>
-            {HERO.description}
-          </p>
-          <div className="hero-fade-in mt-8 flex flex-wrap items-center gap-x-8 gap-y-4" style={step(3)}>
-            <a href="/shop" className={buttonClasses('inverse', 'lg')}>
-              Shop the collection
-            </a>
-            <a href="/#gifting" className="hero-link group inline-flex min-h-11 items-center gap-2 font-sans text-base font-semibold">
-              Gifting ideas
-              <ArrowRightIcon size={18} className="transition-transform duration-[250ms] group-hover:translate-x-1" />
-            </a>
+    <section id="home" aria-labelledby="hero-heading" className="locket-cover">
+      <div className="cover-inner">
+        <div className="cover-copy">
+          <h1 id="hero-heading">Wear your<br />devotion.</h1>
+          <p>A crescent moon, a trishul, a face in profile. Take a closer look at the Shiv Locket.</p>
+          <div className="cover-actions"><a className="cover-shop" href="/shop">Shop the collection <ArrowRightIcon size={20} /></a>
+            <a className="cover-gifting" href="/#gifting">Gifting ideas</a>
           </div>
         </div>
-
-        {product && (
-          <a
-            href={productPath(product)}
-            className="hero-fade-in group block w-full lg:col-span-6 lg:justify-self-end"
-            style={{ ...step(2), maxWidth: product.images[HERO.imageIndex]?.width }}
-            aria-label={`${product.name}, view piece`}
-          >
-            <div className="media-zoom">
-              <ProductMedia
-                product={product}
-                imageIndex={HERO.imageIndex}
-                allowFilm={false}
-                priority
-                sizes="(min-width: 1024px) 560px, 92vw"
-              />
-            </div>
-            <span className="scene-body mt-3 block font-sans text-sm">{product.name}</span>
-          </a>
-        )}
+        <figure className="cover-piece">
+          <div className="locket-mount">
+            <svg className="mount-engraving" viewBox="0 0 600 400" preserveAspectRatio="none" fill="none" aria-hidden="true">
+              <path pathLength="1" d="M288 8 C130 10 8 40 8 98 V392 H592 V98 C592 40 470 10 312 8" />
+            </svg>
+            <span className="mount-star" aria-hidden="true">✧</span>
+          <div className="cover-window" data-detail={detail}>
+            <img src="/images/edit/shiv-locket-960.webp"
+              srcSet="/images/edit/shiv-locket-480.webp 480w, /images/edit/shiv-locket-960.webp 960w, /images/edit/shiv-locket-1440.webp 1440w"
+              sizes="(min-width: 900px) 55vw, 100vw" width={1536} height={1024}
+              fetchPriority="high" alt={product.images[0].alt} />
+            <button type="button" className="cover-zoom" aria-pressed={detail} aria-label="Show locket detail" onClick={() => setDetail(!detail)}>
+              <span aria-hidden="true">{detail ? '−' : '+'}</span> {detail ? 'Full piece' : 'Closer look'}
+            </button>
+          </div>
+          </div>
+          <figcaption><a href={productPath(product)}>{product.name} <ArrowRightIcon size={18} /></a>
+            {product.price !== null && <span>{formatINR(product.price)}</span>}
+          </figcaption>
+        </figure>
       </div>
     </section>
   );

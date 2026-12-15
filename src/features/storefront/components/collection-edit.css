@@ -1,0 +1,144 @@
+:root {
+  --velvet: #401c2b;
+  --engraving: #dfc59d;
+}
+.locket-cover {
+  background: var(--velvet);
+  color: #fff7ef;
+  overflow: clip;
+}
+.cover-inner {
+  width: min(100%, 98rem);
+  margin: auto;
+  padding: clamp(8rem, 13vh, 11rem) clamp(1.25rem, 5vw, 6rem) clamp(2rem, 5vw, 5rem);
+  display: grid;
+  grid-template-columns: minmax(0, .84fr) minmax(0, 1.16fr);
+  align-items: center;
+  gap: clamp(2rem, 4vw, 5rem);
+  min-height: min(100svh, 64rem);
+}
+.cover-copy h1, .edit-heading h2, .shop-edit h1 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -.045em;
+  line-height: .91;
+}
+.cover-copy h1 {font-size: clamp(4.6rem, 8.7vw, 9.25rem)}
+.cover-copy p {max-width: 29ch; margin: 1.6rem 0; color: #ead5d9; font-size: 1.16rem; line-height: 1.45}
+.cover-shop,.edit-heading a,.cover-piece figcaption a {
+  display: inline-flex; align-items: center; gap: .8rem; min-height: 2.75rem;
+}
+.cover-shop {background: #fff7ef; color: var(--velvet); border-radius: 2rem; padding: .8rem 1.3rem; font-weight: 600}
+.cover-piece {min-width: 0}
+.cover-window {
+  position: relative; isolation: isolate; overflow: hidden; aspect-ratio: 1.27;
+  background: #392322; border-radius: 48% 48% .25rem .25rem / 21% 21% .25rem .25rem;
+}
+.cover-window img {width: 100%; height: 100%; object-fit: cover; object-position: 50% 48%; transform-origin: 50% 42%}
+.cover-window[data-detail="true"] img {transform: scale(1.85)}
+.cover-zoom {position: absolute; right: 1rem; bottom: 1rem; display: flex; align-items: center; gap: .5rem; padding: .45rem .9rem; min-height: 2.75rem; border-radius: 2rem; background: #24151e; color: white}
+.cover-zoom span {font-size: 1.35rem}
+.cover-piece figcaption {display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding-top: .4rem; border-bottom: 1px solid #795562}
+.cover-piece figcaption a {font-size: 1.2rem}
+.cover-piece figcaption > span {font-family: var(--font-mono); font-size: .9rem}
+.edit-section {background: #f8f5f0; color: #302129; padding: clamp(3rem, 6vw, 6rem) 0}
+.edit-heading {display:flex; align-items: baseline; justify-content:space-between; gap:1rem; margin-bottom:2rem}
+.edit-heading h2,.shop-edit h1 {font-size:clamp(3rem,6vw,6rem)}
+.edit-heading a {white-space:nowrap; border-bottom:1px solid currentColor}
+.edit-grid {display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:clamp(1rem,2vw,2rem); row-gap:2.75rem}
+.edit-item {min-width:0}
+.edit-item:first-child {grid-column:span 2}
+.edit-image {display:block; overflow:hidden; background:#eae5df; aspect-ratio:4/5; border-radius:.25rem}
+.edit-item:first-child .edit-image {aspect-ratio:auto; height:auto}
+.edit-item:first-child {display:flex; flex-direction:column}
+.edit-item:first-child .edit-image {flex:1; position:relative}
+.edit-item:first-child img {position:absolute; inset:0}
+.edit-image img {width:100%;height:100%;object-fit:cover}
+.edit-info {display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding-top:.65rem}
+.edit-info h3 {font-family:var(--font-display);font-size:clamp(1.35rem,2vw,2rem);line-height:1.2}
+.edit-info span {font-size:.95rem;color:#5c5057}
+.edit-info button {white-space:nowrap;min-height:44px;padding:0 .5rem;text-decoration:underline;text-underline-offset:.25em}
+.shop-edit {background:#f8f5f0}
+.shop-edit .media-zoom,.shop-edit .media-frame {border-radius:.3rem}
+@media(max-width:899px) {
+  .cover-inner {grid-template-columns:1fr;min-height:auto;gap:1.5rem;padding-top:8rem}
+  .cover-copy h1 {font-size:clamp(4rem,12vw,7rem)}
+  .cover-copy p {margin:1rem 0;max-width:38ch;font-size:1.05rem}
+  .cover-window {aspect-ratio:1.65}
+  .edit-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .edit-item:first-child .edit-image {flex:none;aspect-ratio:1.7}
+}
+@media(max-width:500px) {
+  .edit-heading {align-items:center;margin-bottom:1rem}
+  .edit-info {align-items:flex-start;flex-direction:column;gap:0}
+  .edit-info button {padding:0}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .cover-window img {transition:transform 850ms cubic-bezier(.22,1,.36,1)}
+  .cover-window {animation:unwrap .85s cubic-bezier(.22,1,.36,1) both}
+  .cover-copy h1 {animation:letterpress .7s cubic-bezier(.22,1,.36,1) both}
+  .edit-image img,.cover-shop svg {transition:transform .55s cubic-bezier(.22,1,.36,1)}
+  @media(hover:hover) {
+    .edit-image:hover img {transform:scale(1.055)}
+    .cover-shop:hover svg {transform:translateX(.25rem)}
+  }
+  @supports(animation-timeline:view()) {
+    .edit-image {animation:gallery-entry linear both;animation-timeline:view();animation-range:entry 0% entry 95%}
+  }
+}
+@keyframes unwrap {
+  from {clip-path:inset(6% 3% 0 round 45% 45% 0 0)}
+  to {clip-path:inset(0 round 0)}
+}
+@keyframes letterpress {from {transform:translateY(.12em)} to {transform:translateY(0)}}
+@keyframes gallery-entry {from {transform:translateY(.7rem)} to {transform:translateY(0)}}
+.cover-actions {display:flex;flex-wrap:wrap;gap:.5rem 1.6rem;align-items:center}
+.cover-gifting {display:inline-flex;min-height:44px;align-items:center;text-decoration:underline;text-underline-offset:.3em}
+.piece-edit {background:#f8f5f0}
+.piece-edit h1 {color:var(--velvet);font:400 clamp(3.25rem,6vw,6rem)/.98 var(--font-display);letter-spacing:-.045em}
+.piece-gallery {width:100%;max-width:42rem}
+@media(min-width:1024px) and (min-height:800px) {
+  .piece-gallery {align-self:start;position:sticky;top:6.5rem;max-width:min(42rem,67vh)}
+}
+.locket-mount {
+  position: relative;
+  padding: clamp(.7rem, 1.2vw, 1.2rem);
+}
+.mount-engraving {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  stroke: var(--engraving);
+  opacity: .78;
+}
+.mount-engraving path,.gift-ribbon path {
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1;
+}
+.mount-star {
+  position: absolute;
+  top: 2%;
+  left: 50%;
+  translate: -50% -50%;
+  color: var(--engraving);
+  font: 1.4rem/1 var(--font-display);
+}
+.gifting-wrap {--scene-bg: var(--velvet)}
+.gift-ribbon {
+  display: block;
+  width: min(100%, 48rem);
+  margin: 0 auto clamp(1rem, 2vw, 2rem);
+  color: var(--engraving);
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+.cover-shop:hover,.cover-shop:focus-visible {background: var(--engraving)}
+@media(prefers-reduced-motion:no-preference) {
+  .mount-engraving path {animation: trace-mount 1.5s cubic-bezier(.25,.6,.3,1) both}
+  .gift-ribbon path {transition: stroke-dashoffset 1.75s cubic-bezier(.22,.65,.36,1)}
+  .gifting-wrap[data-draw="true"] .gift-ribbon path {stroke-dashoffset:1}
+  .cover-shop {transition:background-color .25s ease-out}
+}
+@keyframes trace-mount {from {stroke-dashoffset:1} to {stroke-dashoffset:0}}

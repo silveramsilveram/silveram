@@ -29,23 +29,6 @@ export const ANNOUNCEMENT_ITEMS = [
   'Questions about a piece? Message us on WhatsApp',
 ] as const;
 
-export const HERO = {
-  heading: 'Small keepsakes. Lasting meaning.',
-  description:
-    'A devotional frame, patterned bangles and a peacock-inspired ring, thoughtfully chosen for meaningful occasions.',
-  /** The piece and photograph shown beside the headline (bundled product photography, shown at native size). */
-  productId: 'product-3',
-  imageIndex: 1,
-  /** Legacy full-bleed site photograph; no longer used by the hero. */
-  image: {
-    name: 'silveram-fullbleed-hero',
-    alt: 'Two silver rings arranged on a dark blue surface.',
-    width: 5760,
-    height: 3840,
-    focal: { x: 50, y: 50 },
-  },
-};
-
 /* ----------------------------------------------------------------------------------------------
  * Homepage scenes (Milestone 4). Order on the page: hero, featured, promise, lineup, promises,
  * look closely, occasions, gifting, rail, visit, FAQ, footer.
