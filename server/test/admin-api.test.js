@@ -638,6 +638,24 @@ test('CSV exports: admin only, no personal data, formulas neutralised, bounded a
   assert.equal(sales.status, 200);
 });
 
+test('an order nobody has touched yet has no shippingStatus in Appwrite: it is still "pending", and can be overdue', async () => {
+  const past = Date.now() - 60_000;
+  addOrder('untouched', { estimatedDeliveryAt: past });
+  addOrder('packing', { shippingStatus: 'processing', estimatedDeliveryAt: past });
+  addOrder('done', { status: 'fulfilled', shippingStatus: 'delivered', estimatedDeliveryAt: past });
+  const ids = (rows) => rows.map((row) => row.id).sort();
+
+  assert.deepEqual(ids((await api('GET', '/admin/orders?shippingStatus=pending')).json.data), ['untouched']);
+  assert.deepEqual(ids((await api('GET', '/admin/orders?overdue=true')).json.data), ['packing', 'untouched']);
+  assert.deepEqual(ids((await api('GET', '/admin/dashboard/summary')).json.overdueOrders), ['packing', 'untouched']);
+});
+
+test('dashboard upcoming deliveries include orders nobody has touched yet', async () => {
+  addOrder('soon', { estimatedDeliveryAt: Date.now() + 86_400_000 });
+  const { json } = await api('GET', '/admin/dashboard/summary');
+  assert.match(JSON.stringify(json), /"id":"soon"/);
+});
+
 // ---------------------------------------------------------------- Cashfree webhooks & ledger
 
 function webhook(event, { secret = config.cashfreeSecretKey, timestamp = '1760000000000' } = {}) {
@@ -709,6 +727,19 @@ test('webhook: money taken for an expired order goes to payment review, flagged 
   await webhook(paymentEvent());
   assert.equal(mem.get('orders', 'w2').status, 'payment_review');
   assert.equal(mem.all('transactions')[0].reconciliation, 'needs_review');
+});
+
+test('webhook: a refund the admin already recorded by hand is acknowledged, marks the order refunded and is counted once', async () => {
+  addOrder('w1', { paymentMethod: 'cashfree', status: 'paid', amountInPaise: 100000, cashfreeOrderId: 'cf-order-1', cashfreePaymentId: '5551' });
+  const manual = await api('POST', '/admin/cashfree/refunds', {
+    body: { orderId: 'w1', providerRefundId: 'r-manual', amountInPaise: 100000, occurredAt: Date.now() - 1000, reason: 'Customer refund', confirmed: true },
+  });
+  assert.equal(manual.status, 201);
+
+  const response = await webhook({ type: 'REFUND_STATUS_WEBHOOK', data: { order: { order_id: 'cf-order-1' }, refund: { cf_refund_id: 'r-manual', refund_status: 'SUCCESS', refund_amount: 1000 } } });
+  assert.equal(response.status, 200);
+  assert.equal(mem.get('orders', 'w1').status, 'refunded');
+  assert.equal(mem.all('transactions').filter((row) => row.type === 'refund').length, 1);
 });
 
 test('refunds reduce net collected only once a verified refund is in the ledger', async () => {

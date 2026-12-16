@@ -31,6 +31,18 @@ export function recordOrderEvent({ orderId, type, fromStatus, toStatus, actor, a
   }, transactionId);
 }
 
+/**
+ * An order leaves `pending_payment` exactly once: paid, held for review, or expired. Each of those
+ * transactions stages this same row, so if two run at once Appwrite commits one and rejects the
+ * other (a status check alone cannot do that).
+ */
+export function closePaymentWindow(orderId, toStatus, transactionId) {
+  return recordOrderEvent({
+    orderId, type: 'payment_window_closed', fromStatus: 'pending_payment', toStatus,
+    actor: 'system', actorType: 'system', idKey: 'close',
+  }, transactionId);
+}
+
 export function recordInventoryMovement({
   productId, sku, productName, type, delta, quantityBefore, quantityAfter, orderId, reason, actor, idKey, now = Date.now(),
 }, transactionId) {

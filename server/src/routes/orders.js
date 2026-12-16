@@ -1,11 +1,11 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { createDocument, getAppwrite, getDocument, listDocuments, Query, runTransaction, updateDocument } from '../platform/appwrite.js';
+import { createDocument, getAppwrite, getDocument, incrementAttribute, listDocuments, Query, runTransaction, updateDocument } from '../platform/appwrite.js';
 import { optionalUser, requireUser } from '../middleware.js';
 import { sendOrderConfirmationBestEffort } from '../mail/orderConfirmation.js';
 import { consumeRateLimit } from '../security.js';
 import { recordCustomerOrder } from '../customers.js';
-import { bestEffort, paymentLedgerEntry, recordCheckoutBookkeeping, recordReleaseMovements, recordTransaction } from '../admin/ledger.js';
+import { bestEffort, closePaymentWindow, paymentLedgerEntry, recordCheckoutBookkeeping, recordReleaseMovements, recordTransaction } from '../admin/ledger.js';
 import { afterResponse } from '../platform/after-response.js';
 import {
   channelFor,
@@ -112,6 +112,84 @@ function orderResponse(order, config) {
   };
 }
 
+// Appwrite rejects a transaction when another one touched the same product first. That is normal
+// when two customers check out together, so re-read the stock and try again before giving up.
+const RESERVATION_ATTEMPTS = 8;
+
+async function commitReservation(input, identity, requested) {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      return await runTransaction((transactionId) => stageReservation(transactionId, input, identity, requested));
+    } catch (error) {
+      // 409: another transaction won. attribute_limit_exceeded: the stock was bought by someone else
+      // after we read it; the next attempt re-reads it and answers "out of stock".
+      if (error?.code !== 409 && error?.type !== 'attribute_limit_exceeded') throw error;
+      const duplicate = await getDocument('orders', input.requestId);
+      if (duplicate && sameOrder(duplicate, identity, input.paymentMethod, requested, input.customer)) return duplicate;
+      if (duplicate || attempt >= RESERVATION_ATTEMPTS) {
+        throw Object.assign(new Error('Inventory changed during checkout. Please refresh your bag and try again.'), { status: 409 });
+      }
+      await new Promise((resolve) => setTimeout(resolve, 100 + Math.random() * 300 * attempt));
+    }
+  }
+}
+
+async function stageReservation(transactionId, input, identity, requested) {
+  const lines = [];
+  let total = 0;
+  // Read every product at once (a 3-item bag costs one round trip, not three).
+  const entries = [...requested];
+  const products = await Promise.all(entries.map(([id]) => getDocument('products', id)));
+  const stockUpdates = [];
+  for (const [index, [, quantity]] of entries.entries()) {
+    const product = products[index];
+    if (!product || product.active !== true || product.currency !== 'INR') {
+      throw Object.assign(new Error('An item in your bag is no longer available.'), { status: 400 });
+    }
+    if (!Number.isSafeInteger(product.priceInPaise) || product.priceInPaise < 1) {
+      throw new Error('A product has an invalid configured price.');
+    }
+    if (!Number.isSafeInteger(product.stockQuantity) || product.stockQuantity < quantity) {
+      throw Object.assign(new Error('An item in your bag is out of stock.'), { status: 409 });
+    }
+    const lineTotalInPaise = product.priceInPaise * quantity;
+    total += lineTotalInPaise;
+    lines.push({
+      productId: product.$id,
+      sku: product.sku,
+      name: product.name,
+      quantity,
+      unitPriceInPaise: product.priceInPaise,
+      lineTotalInPaise,
+    });
+    stockUpdates.push({ id: product.$id, quantity });
+  }
+  if (!Number.isSafeInteger(total) || total > 2147483647) {
+    throw Object.assign(new Error('The order total is above the supported checkout limit.'), { status: 400 });
+  }
+  // The stock check above is only for a friendly message. What prevents overselling is this atomic
+  // decrement: never write back a quantity computed from the earlier read.
+  await Promise.all(stockUpdates.map(({ id, quantity }) =>
+    incrementAttribute('products', id, 'stockQuantity', -quantity, transactionId, { min: 0 })));
+  const now = Date.now();
+  return createDocument('orders', input.requestId, {
+    userId: identity.id,
+    email: identity.email,
+    // COD orders are confirmed immediately (stock is held, payment is collected on delivery).
+    status: input.paymentMethod === 'cod' ? 'placed_cod' : 'pending_payment',
+    paymentMethod: input.paymentMethod,
+    ...(input.paymentChannel && { paymentChannel: input.paymentChannel }),
+    amountInPaise: total,
+    currency: 'INR',
+    itemsJson: JSON.stringify(lines),
+    shippingJson: JSON.stringify(input.customer),
+    createdAt: now,
+    updatedAt: now,
+    confirmationEmailAttempts: 0,
+    ...(input.paymentMethod !== 'cod' && { reservationExpiresAt: now + 30 * 60 * 1000 }),
+  }, transactionId);
+}
+
 async function reserveOrder(config, input, identity) {
   const requested = new Map();
   for (const item of input.items) {
@@ -140,81 +218,7 @@ async function reserveOrder(config, input, identity) {
     }
   }
 
-  if (!order) {
-    try {
-      order = await runTransaction(async (transactionId) => {
-        const { databases, databaseId, collections } = getAppwrite();
-        const lines = [];
-        let total = 0;
-        // Read every product at once (a 3-item bag costs one round trip, not three).
-        const entries = [...requested];
-        const products = await Promise.all(entries.map(([id]) => getDocument('products', id)));
-        const stockUpdates = [];
-        for (const [index, [, quantity]] of entries.entries()) {
-          const product = products[index];
-          if (!product || product.active !== true || product.currency !== 'INR') {
-            throw Object.assign(new Error('An item in your bag is no longer available.'), { status: 400 });
-          }
-          if (!Number.isSafeInteger(product.priceInPaise) || product.priceInPaise < 1) {
-            throw new Error('A product has an invalid configured price.');
-          }
-          if (!Number.isSafeInteger(product.stockQuantity) || product.stockQuantity < quantity) {
-            throw Object.assign(new Error('An item in your bag is out of stock.'), { status: 409 });
-          }
-          const lineTotalInPaise = product.priceInPaise * quantity;
-          total += lineTotalInPaise;
-          lines.push({
-            productId: product.$id,
-            sku: product.sku,
-            name: product.name,
-            quantity,
-            unitPriceInPaise: product.priceInPaise,
-            lineTotalInPaise,
-          });
-          stockUpdates.push(databases.updateDocument({
-            databaseId,
-            collectionId: collections.products,
-            documentId: product.$id,
-            data: { stockQuantity: product.stockQuantity - quantity, updatedAt: Date.now() },
-            transactionId,
-          }));
-        }
-        await Promise.all(stockUpdates);
-        if (!Number.isSafeInteger(total) || total > 2147483647) {
-          throw Object.assign(new Error('The order total is above the supported checkout limit.'), { status: 400 });
-        }
-        const now = Date.now();
-        const data = {
-          userId: identity.id,
-          email: identity.email,
-          // COD orders are confirmed immediately (stock is held, payment is collected on delivery).
-          status: input.paymentMethod === 'cod' ? 'placed_cod' : 'pending_payment',
-          paymentMethod: input.paymentMethod,
-          ...(input.paymentChannel && { paymentChannel: input.paymentChannel }),
-          amountInPaise: total,
-          currency: 'INR',
-          itemsJson: JSON.stringify(lines),
-          shippingJson: JSON.stringify(input.customer),
-          createdAt: now,
-          updatedAt: now,
-          confirmationEmailAttempts: 0,
-          ...(input.paymentMethod !== 'cod' && { reservationExpiresAt: now + 30 * 60 * 1000 }),
-        };
-        return createDocument('orders', input.requestId, data, transactionId);
-      });
-    } catch (error) {
-      if (error?.code === 409) {
-        const duplicate = await getDocument('orders', input.requestId);
-        if (duplicate && sameOrder(duplicate, identity, input.paymentMethod, requested, input.customer)) {
-          order = duplicate;
-        } else {
-          throw Object.assign(new Error('Inventory changed during checkout. Please refresh your bag and try again.'), { status: 409 });
-        }
-      } else {
-        throw error;
-      }
-    }
-  }
+  if (!order) order = await commitReservation(input, identity, requested);
 
   // A brand-new order: defer stock and searchable-customer bookkeeping from checkout.
   if (!existing) await afterResponse('Checkout inventory bookkeeping', () => recordCheckoutBookkeeping(order));
@@ -262,14 +266,9 @@ export async function releaseExpiredReservations() {
         for (const item of items) {
           const product = await getDocument('products', item.productId);
           if (!product) continue;
-          await databases.updateDocument({
-            databaseId,
-            collectionId: collections.products,
-            documentId: product.$id,
-            data: { stockQuantity: product.stockQuantity + item.quantity, updatedAt: Date.now() },
-            transactionId,
-          });
+          await incrementAttribute('products', product.$id, 'stockQuantity', item.quantity, transactionId);
         }
+        await closePaymentWindow(current.$id, 'expired', transactionId);
         await databases.updateDocument({
           databaseId,
           collectionId: collections.orders,
@@ -308,13 +307,14 @@ function ownsOrder(order, user, email) {
 }
 
 async function markPaid(config, order, patch) {
-  const paid = await runTransaction(async (transactionId) => {
+  const commit = () => runTransaction(async (transactionId) => {
     const latest = await getDocument('orders', order.$id, transactionId);
     if (latest?.status === 'paid') return true;
     if (latest?.status !== 'pending_payment') return false;
 
     const { databases, databaseId, collections } = getAppwrite();
     const update = { status: 'paid', ...patch, updatedAt: Date.now() };
+    await closePaymentWindow(order.$id, 'paid', transactionId);
     await databases.updateDocument({
       databaseId,
       collectionId: collections.orders,
@@ -331,6 +331,14 @@ async function markPaid(config, order, patch) {
     }), transactionId);
     return true;
   });
+  let paid;
+  try {
+    paid = await commit();
+  } catch (error) {
+    if (error?.code !== 409) throw error;
+    // The webhook or the expiry job got there first: report whatever they decided.
+    paid = (await getDocument('orders', order.$id))?.status === 'paid';
+  }
   if (!paid) return false;
   await sendOrderConfirmationBestEffort(config, order.$id);
   return true;

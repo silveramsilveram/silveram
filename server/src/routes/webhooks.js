@@ -5,7 +5,7 @@ import { sendOrderConfirmationBestEffort } from '../mail/orderConfirmation.js';
 import { afterResponse } from '../platform/after-response.js';
 import { verifyCashfreeWebhookSignature } from '../payments/cashfree/signatures.js';
 import { channelFor, toPaise } from '../payments/cashfree/client.js';
-import { paymentLedgerEntry, recordTransaction } from '../admin/ledger.js';
+import { closePaymentWindow, paymentLedgerEntry, recordTransaction } from '../admin/ledger.js';
 import { invalidateAdminCaches } from '../admin/caches.js';
 
 const providerTime = (value) => {
@@ -56,6 +56,7 @@ export function createWebhookRouter(config) {
             const cashfreePaymentId = String(payment.cf_payment_id).slice(0, 100);
             if (order.status === 'pending_payment' && amountMatches) {
               const channel = channelFor(payment.payment_group);
+              await closePaymentWindow(order.$id, 'paid', transactionId);
               await update({ status: 'paid', cashfreePaymentId, ...(channel && { paymentChannel: channel }) });
               confirmationOrderId = order.$id;
               await recordTransaction(paymentLedgerEntry(order, {
@@ -63,6 +64,7 @@ export function createWebhookRouter(config) {
               }), transactionId);
             } else if (order.status === 'expired' || (order.status === 'pending_payment' && !amountMatches)) {
               // Money was taken for an order we released (or for the wrong amount): a human must look.
+              if (order.status === 'pending_payment') await closePaymentWindow(order.$id, 'payment_review', transactionId);
               await update({ status: 'payment_review', cashfreePaymentId });
               await recordTransaction({
                 ...paymentLedgerEntry(order, {
@@ -87,7 +89,10 @@ export function createWebhookRouter(config) {
             order.status === 'paid' && toPaise(refund.refund_amount) >= order.amountInPaise) {
             await update({ status: 'refunded' });
           }
-          if (type === 'REFUND_STATUS_WEBHOOK' && refund?.refund_status === 'SUCCESS' && refund.cf_refund_id) {
+          // An admin may have recorded this refund by hand already. Staging the same ledger row again
+          // would fail the whole transaction at commit, including the status change above.
+          if (type === 'REFUND_STATUS_WEBHOOK' && refund?.refund_status === 'SUCCESS' && refund.cf_refund_id &&
+            !(await findDocument('transactions', 'eventKey', `cashfree-refund:${refund.cf_refund_id}`))) {
             await recordTransaction({
               eventKey: `cashfree-refund:${refund.cf_refund_id}`,
               orderId: order.$id, provider: 'cashfree', type: 'refund', status: 'success',
