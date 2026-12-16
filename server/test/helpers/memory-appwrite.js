@@ -22,7 +22,7 @@ export function createMemoryAppwrite() {
     const field = doc[q.attribute];
     switch (q.method) {
       case 'equal': return values.some((v) => field === v);
-      case 'notEqual': return !values.some((v) => field === v);
+      case 'notEqual': return field != null && !values.some((v) => field === v); // like SQL: NULL never matches
       case 'lessThan': return field != null && field < value;
       case 'lessThanEqual': return field != null && field <= value;
       case 'greaterThan': return field != null && field > value;

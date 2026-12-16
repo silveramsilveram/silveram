@@ -8,7 +8,7 @@ import {
   customerStats, fulfilmentStats, METRIC_DEFINITIONS, paymentMix, productPerformance, salesSeries, shippingBreakdown,
   statusBreakdown, summarizeOrders,
 } from './metrics.js';
-import { serializeOrder } from './orders.js';
+import { serializeOrder, notDeliveredQuery } from './orders.js';
 
 const MAX_ORDERS_SCANNED = 10_000;
 const rangeCache = registerCache(new TtlCache({ ttlMs: 45 * 1000, maxEntries: 40 }));
@@ -93,12 +93,12 @@ export function registerAnalyticsRoutes(router, config) {
         Query.orderAsc('stockQuantity'), Query.limit(8),
       ]),
       listDocumentsPage('orders', [
-        Query.lessThan('estimatedDeliveryAt', now), Query.notEqual('shippingStatus', 'delivered'),
+        Query.lessThan('estimatedDeliveryAt', now), notDeliveredQuery(),
         Query.equal('status', ['placed_cod', 'paid', 'fulfilled']), Query.orderAsc('estimatedDeliveryAt'), Query.limit(8),
       ]),
       listDocumentsPage('orders', [
         Query.greaterThanEqual('estimatedDeliveryAt', now), Query.lessThan('estimatedDeliveryAt', now + 7 * DAY_MS),
-        Query.notEqual('shippingStatus', 'delivered'), Query.equal('status', ['placed_cod', 'paid', 'fulfilled']),
+        notDeliveredQuery(), Query.equal('status', ['placed_cod', 'paid', 'fulfilled']),
         Query.orderAsc('estimatedDeliveryAt'), Query.limit(8),
       ]),
     ]);

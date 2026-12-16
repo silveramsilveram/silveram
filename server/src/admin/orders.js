@@ -85,20 +85,25 @@ export const listSchema = pageQuerySchema.extend({
 
 const orderIdLooksValid = (text) => /^[A-Za-z0-9][A-Za-z0-9._-]{5,35}$/.test(text);
 
+// shippingStatus is only written once an admin first moves the shipment, so NULL means "pending".
+// Appwrite queries follow SQL: notEqual alone would silently leave those orders out.
+export const notDeliveredQuery = () => Query.or([Query.isNull('shippingStatus'), Query.notEqual('shippingStatus', 'delivered')]);
+
 export function listQueries(input, now) {
   const queries = [];
   const statuses = input.status ? input.status.split(',').filter((status) => ORDER_STATUSES.includes(status)) : [];
   if (input.status && statuses.length === 0) throw httpError(400, 'Choose a valid order status.');
   if (statuses.length) queries.push(Query.equal('status', statuses));
   if (input.paymentMethod) queries.push(Query.equal('paymentMethod', input.paymentMethod));
-  if (input.shippingStatus && input.shippingStatus !== 'pending') queries.push(Query.equal('shippingStatus', input.shippingStatus));
+  if (input.shippingStatus === 'pending') queries.push(Query.or([Query.isNull('shippingStatus'), Query.equal('shippingStatus', 'pending')]));
+  else if (input.shippingStatus) queries.push(Query.equal('shippingStatus', input.shippingStatus));
   if (input.from) queries.push(Query.greaterThanEqual('createdAt', startOfDayIst(input.from)));
   if (input.to) queries.push(Query.lessThan('createdAt', startOfDayIst(input.to) + DAY_MS));
   if (input.deliveryFrom) queries.push(Query.greaterThanEqual('estimatedDeliveryAt', startOfDayIst(input.deliveryFrom)));
   if (input.deliveryTo) queries.push(Query.lessThan('estimatedDeliveryAt', startOfDayIst(input.deliveryTo) + DAY_MS));
   if (input.overdue === 'true') {
     queries.push(Query.lessThan('estimatedDeliveryAt', now));
-    queries.push(Query.notEqual('shippingStatus', 'delivered'));
+    queries.push(notDeliveredQuery());
     if (!statuses.length) queries.push(Query.equal('status', ['placed_cod', 'paid', 'fulfilled']));
   }
   return queries;

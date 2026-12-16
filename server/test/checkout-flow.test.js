@@ -14,6 +14,8 @@ const backgroundTasks = [];
 let successfulCashfreePayment = null;
 let customerReadBarrier = null;
 let reservationSweepBarrier = null;
+let transactionConflicts = 0;
+let afterProductRead = null;
 
 const key = (collection, id) => `${collection}/${id}`;
 const docsOf = (collection) => [...store.entries()].filter(([k]) => k.startsWith(`${collection}/`)).map(([, v]) => v);
@@ -58,7 +60,23 @@ const fakeAppwrite = {
   }),
   getDocument: async (collection, id) => {
     if (collection === 'customers' && customerReadBarrier) await customerReadBarrier;
-    return store.get(key(collection, id)) ?? null;
+    const stored = store.get(key(collection, id));
+    const doc = stored ? { ...stored } : null; // a snapshot, taken before any concurrent change below
+    if (collection === 'products' && afterProductRead) {
+      const hook = afterProductRead;
+      afterProductRead = null;
+      hook();
+    }
+    return doc;
+  },
+  // Like Appwrite: applied to the value stored now, not the value the caller read earlier.
+  incrementAttribute: async (collection, id, attribute, delta, _transactionId, { min } = {}) => {
+    const doc = store.get(key(collection, id));
+    if (min !== undefined && doc[attribute] + delta < min) {
+      throw Object.assign(new Error('limit'), { code: 400, type: 'attribute_limit_exceeded' });
+    }
+    store.set(key(collection, id), { ...doc, [attribute]: doc[attribute] + delta });
+    return store.get(key(collection, id));
   },
   createDocument: async (collection, id, data) => {
     if (store.has(key(collection, id))) throw conflict();
@@ -79,7 +97,13 @@ const fakeAppwrite = {
     return applyQueries(docsOf(collection), queries);
   },
   findDocument: async (collection, field, value) => docsOf(collection).find((d) => d[field] === value) ?? null,
-  runTransaction: async (work) => work('txn'),
+  runTransaction: async (work) => {
+    if (transactionConflicts > 0) {
+      transactionConflicts -= 1;
+      throw Object.assign(new Error('The transaction has a conflict.'), { code: 409, type: 'transaction_conflict' });
+    }
+    return work('txn');
+  },
 };
 
 const fakeMailer = { sendMail: async (message) => void sent.push(message) };
@@ -143,6 +167,8 @@ function seed() {
   backgroundTasks.length = 0;
   customerReadBarrier = null;
   reservationSweepBarrier = null;
+  transactionConflicts = 0;
+  afterProductRead = null;
   successfulCashfreePayment = null;
   store.set('products/product-1', {
     $id: 'product-1', sku: 'SV-001', name: 'Silver Frame', active: true, currency: 'INR',
@@ -250,6 +276,50 @@ test('repeating the same request does not create a second order or take more sto
   assert.equal(again.status, 200);
   assert.equal(store.get('products/product-1').stockQuantity, 3);
   assert.equal(docsOf('orders').length, 1);
+});
+
+test('a checkout that collides with another buyer is retried instead of being refused', async () => {
+  seed();
+  transactionConflicts = 3;
+  const res = await call('/orders', order('guest-collision', { paymentMethod: 'cod', paymentChannel: undefined }));
+  assert.equal(res.status, 200);
+  assert.equal((await res.json()).status, 'placed_cod');
+  assert.equal(transactionConflicts, 0);
+  assert.equal(store.get('products/product-1').stockQuantity, 3);
+  assert.equal(docsOf('orders').length, 1);
+});
+
+test('the last piece cannot be sold twice when another order commits between our read and our write', async () => {
+  seed();
+  store.get('products/product-1').stockQuantity = 2;
+  // Another customer buys both pieces right after this checkout has read "2 in stock".
+  afterProductRead = () => { store.get('products/product-1').stockQuantity = 0; };
+  const res = await call('/orders', order('guest-too-late', { paymentMethod: 'cod', paymentChannel: undefined }));
+  assert.equal(res.status, 409);
+  assert.match((await res.json()).error, /out of stock/);
+  assert.equal(store.get('products/product-1').stockQuantity, 0);
+  assert.equal(store.has('orders/guest-too-late'), false);
+});
+
+test('a sale that commits while ours is in flight is not overwritten', async () => {
+  seed();
+  afterProductRead = () => { store.get('products/product-1').stockQuantity = 4; };
+  const res = await call('/orders', order('guest-interleaved', { paymentMethod: 'cod', paymentChannel: undefined }));
+  assert.equal(res.status, 200);
+  assert.equal(store.get('products/product-1').stockQuantity, 2);
+});
+
+test('releasing an expired hold adds to the current stock instead of overwriting it', async () => {
+  seed();
+  assert.equal((await call('/orders', order('guest-abandoned'))).status, 200);
+  assert.equal(store.get('products/product-1').stockQuantity, 3);
+  store.get('orders/guest-abandoned').reservationExpiresAt = Date.now() - 1;
+  // A restock lands while the expiry job is running.
+  afterProductRead = () => { store.get('products/product-1').stockQuantity = 13; };
+  const { releaseExpiredReservations } = await import('../src/routes/orders.js');
+  await releaseExpiredReservations();
+  assert.equal(store.get('orders/guest-abandoned').status, 'expired');
+  assert.equal(store.get('products/product-1').stockQuantity, 15);
 });
 
 test('out-of-stock orders are refused', async () => {
