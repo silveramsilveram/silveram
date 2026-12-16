@@ -1,7 +1,8 @@
 import { Router } from 'express';
 import { createHash } from 'node:crypto';
 import { createDocument, findDocument, getAppwrite, runTransaction, updateDocument } from '../platform/appwrite.js';
-import { queueOrderConfirmation } from '../mail/orderConfirmation.js';
+import { sendOrderConfirmationBestEffort } from '../mail/orderConfirmation.js';
+import { afterResponse } from '../platform/after-response.js';
 import { verifyCashfreeWebhookSignature } from '../payments/cashfree/signatures.js';
 import { channelFor, toPaise } from '../payments/cashfree/client.js';
 import { paymentLedgerEntry, recordTransaction } from '../admin/ledger.js';
@@ -103,7 +104,10 @@ export function createWebhookRouter(config) {
         throw error;
       }
       invalidateAdminCaches();
-      if (confirmationOrderId) queueOrderConfirmation(config, confirmationOrderId);
+      if (confirmationOrderId) {
+        // Not fire-and-forget: Vercel freezes the function after the response unless waitUntil holds it open.
+        await afterResponse('Webhook order confirmation email', () => sendOrderConfirmationBestEffort(config, confirmationOrderId));
+      }
       return res.status(200).json({ received: true });
     } catch (error) {
       next(error);
