@@ -196,6 +196,24 @@ test('admin status exposes readiness booleans and never a secret', async () => {
 
 const newProduct = { sku: 'SV-NEW', name: 'New Bangle', description: 'Plain.', category: 'bangle', priceInPaise: 120000, stockQuantity: 4, active: true };
 
+test('the public catalogue does not expose Appwrite internals', async () => {
+  const { clearCatalogueCache } = await import('../src/routes/products.js');
+  clearCatalogueCache();
+  mem.seed('products', 'p1', {
+    $sequence: '1', $collectionId: 'products', $databaseId: 'silveram', $permissions: [], $createdAt: 'x', $updatedAt: 'x',
+    sku: 'SV-001', name: 'Silver Ring', description: 'd', category: 'ring', priceInPaise: 50000, currency: 'INR',
+    stockQuantity: 10, imagesJson: '[]', active: true, deletedAt: null, createdAt: T0, updatedAt: T0,
+  });
+  const { status, json } = await api('GET', '/products', { token: null, origin: null });
+  clearCatalogueCache();
+  assert.equal(status, 200);
+  const [product] = json.products;
+  assert.deepEqual(Object.keys(product).filter((field) => field.startsWith('$') || field === 'deletedAt'), []);
+  assert.equal(product.id, 'p1');
+  assert.equal(product.priceInPaise, 50000);
+  assert.equal(product.stockQuantity, 10);
+});
+
 test('creating a product records its first price and its opening stock together', async () => {
   const { status, json } = await api('POST', '/products/admin', { body: newProduct });
   assert.equal(status, 201);
