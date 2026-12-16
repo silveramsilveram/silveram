@@ -80,13 +80,6 @@ export async function sendOrderConfirmationBestEffort(config, orderId, timeoutMs
   }
 }
 
-// Never let email trouble affect the checkout response.
-export function queueOrderConfirmation(config, orderId) {
-  void sendOrderConfirmation(config, orderId).catch((error) => {
-    console.error('Order confirmation email failed:', orderId, error?.message || 'Unknown error');
-  });
-}
-
 // Safety net: re-sends confirmations that failed (SMTP outage) or were lost to a restart.
 export function startConfirmationRetrySweeper(config) {
   if (!getMailer(config)) return;
