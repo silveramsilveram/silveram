@@ -95,6 +95,12 @@ export function serializeProduct(product, config) {
   };
 }
 
+/** What anonymous visitors get: no Appwrite system fields ($...) and no deactivation stamp. */
+function serializePublicProduct(product, config) {
+  const { deletedAt: _deletedAt, ...serialized } = serializeProduct(product, config);
+  return Object.fromEntries(Object.entries(serialized).filter(([field]) => !field.startsWith('$')));
+}
+
 function mediaAreOwned(config, sku, media) {
   if (!media || media.length === 0) return true;
   return cloudinaryEnabled(config) && media.every((asset) => isProductPublicId(config, sku, asset.publicId));
@@ -124,7 +130,7 @@ export function createProductsRouter(config) {
         const queries = [Query.equal('active', true), Query.limit(limit)];
         if (category) queries.push(Query.equal('category', category));
         const rows = await listDocuments('products', queries);
-        return rows.map((row) => serializeProduct(row, config));
+        return rows.map((row) => serializePublicProduct(row, config));
       });
       res.set('Cache-Control', PUBLIC_CACHE_CONTROL);
       return res.json({ products });
